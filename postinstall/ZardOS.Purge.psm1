@@ -4,6 +4,9 @@ function Read-ZList([string]$Path) {
 }
 function Remove-ZOwned([string]$Path) {
     if (-not (Test-Path -LiteralPath $Path)) { return }
+    # takeown /r on a file writes to stderr; with the caller's ErrorActionPreference=Stop,
+    # Windows PowerShell 5.1 turns that 2>&1 output into a terminating error.
+    $ErrorActionPreference = 'Continue'
     & takeown /f $Path /a /r /d y 2>&1 | Out-Null
     & icacls $Path /grant '*S-1-5-32-544:F' /t /c /q 2>&1 | Out-Null
     Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue
