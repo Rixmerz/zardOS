@@ -31,7 +31,7 @@ y con las apps por defecto **reemplazadas por alternativas escritas en Rust**.
 Lista editable en `config/rust-apps.json`.
 
 **Los binarios de Windows se borran** (`config/system-binaries-remove.txt`): Taskmgr, notepad, calc,
-mspaint, SnippingTool, Edge, OneDrive, ejecutables de telemetría. La redirección (IFEO) queda como red de
+mspaint, SnippingTool, Edge, OneDrive, ejecutables de telemetría. La redirección (IFEO, a través de `zardos-shim`, un lanzador en Rust en `shim/`) queda como red de
 seguridad por si una actualización los restaura antes de la purga.
 
 `explorer.exe` es además el escritorio, la barra y el menú Inicio: solo se borra con

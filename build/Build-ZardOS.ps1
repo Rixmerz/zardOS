@@ -148,6 +148,7 @@ try {
     $payload = "$MountDir\Windows\Setup\Scripts"
     New-Item -ItemType Directory -Force $payload | Out-Null
     Copy-Item "$Root\postinstall\*" $payload -Recurse -Force
+    Copy-Item "$Root\shim\dist\zardos-shim.exe" $payload -Force
     Copy-Item "$ConfigDir\rust-apps.json", "$ConfigDir\appx-remove.txt", "$ConfigDir\system-binaries-remove.txt", "$ConfigDir\services-disable.txt" $payload -Force
 
     Log 'Limpiando componentes (ResetBase)'

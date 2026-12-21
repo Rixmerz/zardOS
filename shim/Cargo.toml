@@ -1,0 +1,15 @@
+[package]
+name = "zardos-shim"
+version = "0.1.0"
+edition = "2021"
+description = "Lanzador IFEO de zardOS: descarta la ruta del exe original y abre la app Rust de reemplazo"
+
+[[bin]]
+name = "zardos-shim"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+panic = "abort"

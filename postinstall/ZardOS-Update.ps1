@@ -12,7 +12,19 @@ $ErrorActionPreference = 'Stop'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Import-Module "$Here\ZardOS.Purge.psm1" -Force
 
-$Allow = 'Security Updates|Critical Updates|Update Rollups|Definition Updates|Updates'   # categorías WU
+# Categorías de WU por GUID (no dependen del idioma de Windows).
+$AllowCat = @(
+    '0fa1201d-4330-4fa8-8ae9-b877473b6441'  # Security Updates
+    'e6cf1350-c01b-414d-a61f-263d14d133b4'  # Critical Updates
+    '28bc880e-0592-4cbf-8f95-c79b17911d5f'  # Update Rollups
+    'e0789628-ce08-4437-be74-2495b842f43b'  # Definition Updates (Defender)
+    'cd5ffd1e-e932-4e3a-bf74-18bf0b1bbd83'  # Updates
+    'ebfc1fc5-71a4-4f7b-9aca-3b9a503104a0'  # Drivers
+)
+$BlockCat = @(
+    '3689bdc8-b205-4af4-8d4a-a63924c5e9d5'  # Upgrades (feature updates)
+    'b54e7d24-7add-428f-8b75-90a396fa584f'  # Feature Packs
+)
 $Block = 'Feature update|Preview|Edge|Copilot|Teams|OneDrive|Outlook|Upgrade|Windows 11, version'
 
 $session  = New-Object -ComObject Microsoft.Update.Session
@@ -23,8 +35,11 @@ $found = $searcher.Search($crit).Updates
 
 $accept = New-Object -ComObject Microsoft.Update.UpdateColl
 foreach ($u in $found) {
+    $ids  = @($u.Categories | ForEach-Object { $_.CategoryID.ToLower() })
     $cats = ($u.Categories | ForEach-Object Name) -join ', '
-    $ok = ($u.Type -eq 2) -or (($cats -match $Allow) -and ($u.Title -notmatch $Block))
+    $ok = (($u.Type -eq 2) -or ($ids | Where-Object { $AllowCat -contains $_ })) -and
+          -not ($ids | Where-Object { $BlockCat -contains $_ }) -and
+          ($u.Title -notmatch $Block) -and -not $u.BrowseOnly
     Write-Host ("[{0}] {1}  ({2})" -f ($(if ($ok) {'OK  '} else {'SKIP'})), $u.Title, $cats)
     if ($ok) { if (-not $u.EulaAccepted) { $u.AcceptEula() }; [void]$accept.Add($u) }
     else     { $u.IsHidden = $true }   # oculto: no vuelve a ofrecerse

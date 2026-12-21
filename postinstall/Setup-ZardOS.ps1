@@ -44,12 +44,16 @@ function Find-Exe($name) {
         -Filter $name -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
 }
 
-# 4. Redirigir binarios de sistema (IFEO)
-$wez = Find-Exe 'wezterm.exe'
+# 4. Redirigir binarios de sistema (IFEO) a través de zardos-shim.exe, que descarta la ruta
+#    del exe original que Windows antepone. Funciona aunque el exe original esté borrado.
+$wez  = Find-Exe 'wezterm.exe'
+$shim = "$env:WINDIR\zardos-shim.exe"
+Copy-Item "$Here\zardos-shim.exe" $shim -Force -ErrorAction SilentlyContinue
 foreach ($a in $cfg.apps | Where-Object redirect) {
     $exe = Find-Exe $a.exe
     if (-not $exe) { Write-Warning "No encontrado $($a.exe); no se redirige $($a.redirect)"; continue }
-    $cmd = if ($a.terminal -and $wez) { "`"$wez`" start -- `"$exe`"" } else { "`"$exe`"" }
+    $target = if ($a.terminal -and $wez) { "`"$wez`" start `"$exe`"" } else { "`"$exe`"" }
+    $cmd = if (Test-Path $shim) { "`"$shim`" $target --" } else { $target }
     $k = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\$($a.redirect)"
     New-Item $k -Force | Out-Null
     Set-ItemProperty $k -Name Debugger -Value $cmd

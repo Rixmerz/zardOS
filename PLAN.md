@@ -108,11 +108,11 @@ Checklist funcional (anota el resultado en `results/RESULTS.md`):
 - [ ] El Visor de eventos no muestra errores críticos repetitivos (Sistema/Aplicación).
 
 **Riesgos conocidos:**
-- **Borrar `Taskmgr.exe`**: el IFEO de `Taskmgr.exe` sigue redirigiendo aunque el archivo no exista
-  (Windows lanza el "debugger" igualmente). Compruébalo; si no funciona, la redirección para
-  Ctrl+Shift+Esc necesita una tecla rápida en whkd.
-- **IFEO sobre `notepad.exe` con Zed**: Zed recibe como primer argumento la ruta de notepad. Si abre
-  un archivo basura, crea un pequeño lanzador que descarte el primer argumento.
+- **Redirecciones IFEO**: pasan por `C:\Windows\zardos-shim.exe` (Rust, `shim/`), que descarta la ruta
+  del exe original que Windows antepone (con tests unitarios; **nunca ejecutado en Windows**).
+  Comprueba que `notepad x.txt` abre x.txt en Zed y que Ctrl+Shift+Esc abre bottom.
+- **Borrar `Taskmgr.exe`**: se espera que IFEO siga redirigiendo aunque el archivo no exista.
+  Compruébalo; si no funciona, Ctrl+Shift+Esc necesita una tecla rápida en whkd.
 - **IDs de winget**: algunos (`woelper.Oculante`, `Clement.bottom`, `spacedrive.Spacedrive`, `sxyazi.yazi`)
   pueden haber cambiado. Comprueba con `winget search` y corrige `config/rust-apps.json`.
 - **Spacedrive** no acepta `"%1"` como ruta de carpeta en todas sus versiones. Si no la abre,
@@ -144,9 +144,8 @@ Protocolo, **idéntico en `zstock` y `ztest`**:
 
 ## 5. Fase D: actualizaciones y robustez
 
-1. Snapshot. Ejecuta `zardOS-Update.ps1 -ListOnly` y revisa qué acepta y qué oculta (¿el filtro de
-   categorías está bien? Los nombres de categoría de WU varían según el idioma: si la VM está en
-   español, `$Allow` necesita también "Actualizaciones de seguridad", etc.).
+1. Snapshot. Ejecuta `zardOS-Update.ps1 -ListOnly` y revisa qué acepta y qué oculta. El filtro usa
+   GUIDs de categoría (no depende del idioma) más la lista de títulos `$Block`.
 2. Ejecuta `zardOS-Update.ps1`, reinicia y comprueba que la tarea `zardOS\PostUpdatePurge` corrió y que
    los binarios de `system-binaries-remove.txt` vuelven a no existir.
 3. `dism /Online /Cleanup-Image /ScanHealth`: anota si el almacén de componentes queda marcado como
@@ -207,3 +206,4 @@ Si alguna métrica no cumple: identifica los procesos y servicios culpables
 | `postinstall/ZardOS.Purge.psm1` | Purga compartida (offline y online) |
 | `postinstall/ZardOS-Update.ps1` | Actualizador filtrado + purga |
 | `tools-bench/Measure-ZardOS.ps1` | Mediciones en reposo → JSON |
+| `shim/` | `zardos-shim` (Rust): lanzador IFEO. `cargo test`; binario en `shim/dist/` (recompilar: `cargo build --release --target x86_64-pc-windows-gnu`) |
