@@ -67,9 +67,6 @@ Windows Registry Editor Version 5.00
 "DoNotUpdateToEdgeWithChromium"=dword:00000001
 
 ; ---------- Widgets, Chat, búsqueda web ----------
-[HKEY_LOCAL_MACHINE\zSOFTWARE\Policies\Microsoft\Dsh]
-"AllowNewsAndInterests"=dword:00000000
-
 [HKEY_LOCAL_MACHINE\zSOFTWARE\Policies\Microsoft\Windows\Windows Chat]
 "ChatIcon"=dword:00000003
 
@@ -82,8 +79,9 @@ Windows Registry Editor Version 5.00
 "DisableSearchBoxSuggestions"=dword:00000001
 
 ; ---------- Perfil por defecto: Explorer / tema minimal ----------
-; No TaskbarDa here: the UCPD driver on the build host blocks reg.exe from writing it, even
-; in an offline hive. Widgets are off through the Dsh policy instead.
+; No TaskbarDa and no Policies\Microsoft\Dsh here: the UCPD driver on the build host blocks
+; writing both, even in an offline hive. Widgets are gone instead: appx-remove.txt removes
+; MicrosoftWindows.Client.WebExperience.
 [HKEY_LOCAL_MACHINE\zNTUSER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced]
 "TaskbarAl"=dword:00000000
 "TaskbarMn"=dword:00000000

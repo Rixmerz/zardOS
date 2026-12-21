@@ -45,3 +45,4 @@ Microsoft.WindowsCalculator      # reemplazado por Kalker
 # Descomenta si NO quieres Store (perderás winget vía App Installer):
 # Microsoft.WindowsStore
 # Microsoft.DesktopAppInstaller
+MicrosoftWindows.Client.WebExperience   # Widgets
