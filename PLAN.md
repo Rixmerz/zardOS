@@ -65,20 +65,15 @@ Puntos de fallo conocidos (revísalos primero si algo falla):
 
 Salida esperada: `out\zardOS.iso`.
 
-### 2.1 Verificación offline de la ISO (crear este script: aún no existe)
+### 2.1 Verificación offline de la ISO
 
-Crea `tools-bench/Test-ZardOSImage.ps1`, que monte en solo lectura el `install.wim` de la ISO original
-y el de zardOS y genere un `results/image-report.json` con:
-- tamaño de la ISO y tamaño instalado (`Get-WindowsImage ... ImageSize`);
-- número de Appx provisionadas y de capabilities instaladas;
-- **binarios de `config/system-binaries-remove.txt` que sigan presentes** (debe ser 0);
-- **Appx de `config/appx-remove.txt` que sigan presentes** (debe ser 0);
-- servicios de `config/services-disable.txt` con `Start != 4` (cargando el hive SYSTEM; debe ser 0);
-- `Winre.wim` presente (debe ser `false`);
-- `PreventDeviceEncryption` = 1;
-- payload presente en `Windows\Setup\Scripts`.
-
-Que termine con exit 1 si falla cualquier condición. Haz commit del script.
+```powershell
+.\tools-bench\Test-ZardOSImage.ps1 -Iso .\out\zardOS.iso -SourceIso C:\iso\win11.iso -Report .\results\image-report.json
+```
+Compara la ISO original con la de zardOS (tamaño instalado, Appx, capabilities) y falla (exit 1) si queda
+algún binario o Appx de las listas, algún servicio sin `Start=4`, WinRE, falta `PreventDeviceEncryption`,
+falta el payload (`Setup-ZardOS.ps1`, `SetupComplete.cmd`, `zardos-shim.exe`) o `autounattend.xml`, o si la
+imagen no es más pequeña. Escrito sin haberlo ejecutado nunca: corrige lo que falle y haz commit.
 
 ---
 
@@ -183,7 +178,6 @@ Si alguna métrica no cumple: identifica los procesos y servicios culpables
 ## 7. Entregables
 
 - Commits con todas las correcciones en la rama `claude/affectionate-gates-r6kaf3`.
-- `tools-bench/Test-ZardOSImage.ps1`.
 - `results/*.json` + `results/RESULTS.md` con la tabla comparativa, el checklist y los problemas abiertos.
 - README actualizado con las cifras reales (sustituye cualquier "+5-15%" u otra estimación sin medir).
 
@@ -206,4 +200,5 @@ Si alguna métrica no cumple: identifica los procesos y servicios culpables
 | `postinstall/ZardOS.Purge.psm1` | Purga compartida (offline y online) |
 | `postinstall/ZardOS-Update.ps1` | Actualizador filtrado + purga |
 | `tools-bench/Measure-ZardOS.ps1` | Mediciones en reposo → JSON |
+| `tools-bench/Test-ZardOSImage.ps1` | Verificación offline de la ISO frente a la original |
 | `shim/` | `zardos-shim` (Rust): lanzador IFEO. `cargo test`; binario en `shim/dist/` (recompilar: `cargo build --release --target x86_64-pc-windows-gnu`) |
