@@ -2,7 +2,8 @@
   "_comment": "Apps en Rust que REEMPLAZAN a las de Windows 11. 'replaces' = lo que se elimina/redirige. 'winget' id, 'cargo' crate o 'github' repo como fuente. Con 'github': 'asset'; 'version' + 'sha256' fijados, o el último release y su .sha256; 'installer' = argumentos silenciosos si el asset es un instalador. 'terminal' = app TUI, se abre dentro de Alacritty.",
   "apps": [
     { "name": "Arke",        "role": "Gestor de archivos (GUI)", "replaces": "Explorer (ventanas de carpetas)", "github": "Koimsurai/Arke", "asset": "arke.exe", "exe": "arke.exe" },
-    { "name": "yazi",        "role": "Gestor de archivos (TUI)", "replaces": "-",                  "winget": "sxyazi.yazi" },
+    { "name": "Brave",       "role": "Navegador (no es Rust: zardOS quita Edge y deja WebView2)", "replaces": "Edge / Internet Explorer", "winget": "Brave.Brave", "exe": "brave.exe" },
+    { "name": "yazi",       "role": "Gestor de archivos (TUI)", "replaces": "-",                  "winget": "sxyazi.yazi" },
     { "name": "Argus",       "role": "Administrador de tareas",  "replaces": "Taskmgr.exe",        "github": "Ray-lea/Argus", "version": "v0.9.1", "asset": "Argus_0.9.1_x64-setup.exe", "sha256": "8c77e69b1467583408d2921f0a025a4cd51c494456d05f90190c26233b3af918", "installer": ["/S"], "redirect": "Taskmgr.exe", "exe": "Argus.exe" },
     { "name": "bottom",      "role": "Monitor de procesos (TUI)", "replaces": "-",                 "winget": "Clement.bottom" },
     { "name": "Alacritty",   "role": "Terminal",                 "replaces": "Windows Terminal / conhost", "winget": "Alacritty.Alacritty" },

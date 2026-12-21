@@ -21,6 +21,7 @@ y con las apps por defecto **reemplazadas por alternativas escritas en Rust**.
 | Administrador de tareas | **Argus** (GUI, GPUI) / **bottom** (TUI) | `Taskmgr.exe` redirigido (IFEO) → Ctrl+Shift+Esc abre Argus |
 | Bloc de notas | **Microsoft Edit** (TUI) / **Zed** (código) | Appx eliminada + `notepad.exe` redirigido a Edit + asociaciones |
 | Fotos | **Oculante** | Appx eliminada + asociaciones de imagen |
+| Edge / Internet Explorer | **Brave** (no es Rust; el único navegador que trae zardOS) | Edge e IE eliminados; Brave por winget en el primer inicio |
 | Calculadora | **Kalker** | Appx eliminada + `calc.exe` redirigido |
 | Windows Terminal | **Alacritty** + **Nushell** | Appx eliminada |
 | Snap Layouts | **komorebi** + **whkd** | autostart |
