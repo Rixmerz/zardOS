@@ -91,7 +91,7 @@ fixed scripts from `7c6668d` were copied into `C:\Windows\Setup\Scripts`.
 | Check | Result |
 |---|---|
 | `DISM /Online /Cleanup-Image /ScanHealth` | **Fails: "The component store is repairable"** (exit 0, 3 corruptions). CBS.log names the 3 files as `CSI Payload Corrupt`: `img0.jpg`, `img0_1920x1200.jpg` and `img19_1920x1200.jpg`. These are the stock wallpapers that the build overwrites with the zardOS wallpaper (`cd789e6`). The purged binaries are not listed. The wallpaper has to be applied without replacing CBS-owned files. |
-| IFEO redirects (notepad, calc, taskmgr -> Rust apps) | **Not testable:** none of them has a `Debugger` value and `C:\Windows\zardos-shim.exe` is missing. `Setup-ZardOS.ps1` never ran on this VM (see the caveat above), and it is the script that sets them. |
+| IFEO redirects (taskmgr, notepad, calc) | First run on the updated system: no `Debugger` values, because `Setup-ZardOS.ps1` never ran at first logon. After running it by hand as `zt` (elevated, like the FirstLogon task), all three entries point through `C:\Windows\zardos-shim.exe`. **taskmgr.exe opens Argus** (process `argus` started). **notepad.exe and calc.exe open nothing visible:** they go through Alacritty (Edit and Kalker are terminal apps), and Alacritty exits 1 on this VM with "OpenGL error requesting shader version", because the virtual GPU has no OpenGL. The shim did start Alacritty, so the redirect itself works. A PC without OpenGL 3.3 (basic display driver, some VMs) would hit the same failure. `ouch` (cargo) failed to compile during setup. |
 | Win+Shift+S | Works: the Snipping Tool capture bar opened (Microsoft.ScreenSketch 11.2307.64.0). The zardOS wallpaper and the zardOS-Update desktop shortcut are visible, so `SetupComplete.cmd` ran at least in part. |
 
 ## Not run yet
@@ -99,6 +99,6 @@ fixed scripts from `7c6668d` were copied into `C:\Windows\Setup\Scripts`.
 - **Phase 2.1** (`Test-ZardOSImage`) on the rebuilt ISO.
 - **Phase B** functional checklist: redirects, file associations, Win+E, Win+Shift+S, apps, Brave,
   ArtCraft and the wallpaper.
-- **IFEO redirects** after an update, once first logon works.
+- **notepad/calc redirects on real hardware** (Alacritty needs OpenGL), and first logon running on its own.
 - **DISM ScanHealth** clean, once the wallpaper stops replacing CBS files.
 - **Phase C with first-logon apps installed.**
