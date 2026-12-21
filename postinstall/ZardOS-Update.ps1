@@ -5,9 +5,11 @@
      "feature updates", previews, apps, Edge, Copilot y similares (lista en $Block).
   3. Instala lo aceptado.
   4. Vuelve a aplicar la purga: borra los binarios/appx/servicios que la actualización restauró.
-  Uso: ZardOS-Update.ps1 [-ListOnly] [-NoDrivers]
+  5. Actualiza las apps de winget y avisa de versiones nuevas de las apps fijadas en GitHub.
+  Antes de instalar crea un punto de restauración: WinRE no existe, es la única vuelta atrás sin USB.
+  Uso: ZardOS-Update.ps1 [-ListOnly] [-NoDrivers] [-NoApps]
 #>
-param([switch]$ListOnly, [switch]$NoDrivers)
+param([switch]$ListOnly, [switch]$NoDrivers, [switch]$NoApps)
 $ErrorActionPreference = 'Stop'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Import-Module "$Here\ZardOS.Purge.psm1" -Force
@@ -44,7 +46,32 @@ foreach ($u in $found) {
     if ($ok) { if (-not $u.EulaAccepted) { $u.AcceptEula() }; [void]$accept.Add($u) }
     else     { $u.IsHidden = $true }   # oculto: no vuelve a ofrecerse
 }
-if ($ListOnly -or $accept.Count -eq 0) { return }
+function Update-ZardApps {
+    if ($NoApps) { return }
+    if (Get-Command winget -ErrorAction SilentlyContinue) {
+        & winget upgrade --all --silent --accept-package-agreements --accept-source-agreements
+    } else { Write-Warning 'winget no disponible: apps de winget sin actualizar.' }
+    # GitHub apps are pinned to a verified hash, so they are never auto-upgraded: only reported.
+    $apps = Get-Content (Join-Path $Here 'rust-apps.json') -Raw | ConvertFrom-Json
+    foreach ($a in @($apps.apps) | Where-Object { $_.github -and $_.version }) {
+        try {
+            $latest = (Invoke-RestMethod "https://api.github.com/repos/$($a.github)/releases/latest" -TimeoutSec 20).tag_name
+            if ($latest -and $latest.TrimStart('v') -ne $a.version.TrimStart('v')) {
+                Write-Host "Nueva versión de $($a.name): $latest (instalada $($a.version)). Revisa y actualiza su hash en rust-apps.json."
+            }
+        } catch { Write-Warning "No se pudo consultar $($a.github): $_" }
+    }
+}
+
+if ($ListOnly) { return }
+if ($accept.Count -eq 0) { Update-ZardApps; return }
+
+# Restore point: System Restore only allows one per 24 h unless the frequency is set to 0.
+try {
+    Enable-ComputerRestore -Drive "$env:SystemDrive\"
+    Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore' SystemRestorePointCreationFrequency 0 -Type DWord
+    Checkpoint-Computer -Description 'zardOS-Update' -RestorePointType MODIFY_SETTINGS
+} catch { Write-Warning "No se pudo crear el punto de restauración: $_" }
 
 $dl = $session.CreateUpdateDownloader(); $dl.Updates = $accept; [void]$dl.Download()
 $in = $session.CreateUpdateInstaller();  $in.Updates = $accept; $res = $in.Install()
@@ -58,3 +85,4 @@ if ($res.RebootRequired) {
 } else {
     Invoke-ZardPurge -Root "$env:SystemDrive\" -ConfigDir $Here -Online
 }
+Update-ZardApps

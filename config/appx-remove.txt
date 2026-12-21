@@ -27,7 +27,6 @@ Microsoft.WindowsTerminal        # reemplazado por Alacritty
 Microsoft.WindowsNotepad         # reemplazado por Microsoft Edit
 Microsoft.Paint
 Microsoft.Windows.Photos         # reemplazado por Oculante
-Microsoft.ScreenSketch
 Microsoft.Xbox.TCUI
 Microsoft.XboxGameOverlay
 Microsoft.XboxGamingOverlay

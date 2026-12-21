@@ -109,8 +109,10 @@ Checklist funcional (anota el resultado en `results/RESULTS.md`):
 - **Argus**: el exe instalado se busca como `Argus.exe` (nombre sin verificar en Windows) y su sensor de kernel
   (driver PawnIO) queda **apagado**; no lo actives. Un antivirus puede marcar el `Debugger` de IFEO de
   `taskmgr.exe` (Kaspersky: `HEUR:Trojan.Multi.Ifeodeb.a`): es la redirección, no un virus.
-- **Borrar `Taskmgr.exe`**: se espera que IFEO siga redirigiendo aunque el archivo no exista.
-  Compruébalo; si no funciona, Ctrl+Shift+Esc necesita una tecla rápida en whkd.
+- **`Taskmgr.exe`, `notepad.exe` y `calc.exe` ya no se borran**, solo se redirigen. En la fase D,
+  comprueba que la redirección sigue funcionando después de un acumulativo.
+- **Win+Shift+S** debe abrir Recortes (se conserva a propósito).
+- **`zardOS-Update`** crea un punto de restauración antes de instalar: compruébalo con `Get-ComputerRestorePoint`.
 - **IDs de winget**: algunos (`woelper.Oculante`, `Clement.bottom`, `sxyazi.yazi`)
   pueden haber cambiado. Comprueba con `winget search` y corrige `config/rust-apps.json`.
 - **Arke** no está en winget: se baja `arke.exe` del último release de GitHub y se verifica con su `.sha256`.

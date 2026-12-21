@@ -30,9 +30,10 @@ y con las apps por defecto **reemplazadas por alternativas escritas en Rust**.
 
 Lista editable en `config/rust-apps.json`.
 
-**Los binarios de Windows se borran** (`config/system-binaries-remove.txt`): Taskmgr, notepad, calc,
-mspaint, SnippingTool, Edge, OneDrive, ejecutables de telemetría. La redirección (IFEO, a través de `zardos-shim`, un lanzador en Rust en `shim/`) queda como red de
-seguridad por si una actualización los restaura antes de la purga.
+**Taskmgr, notepad y calc no se borran: se redirigen** (IFEO, a través de `zardos-shim`, un lanzador en
+Rust en `shim/`). Son archivos del sistema; borrarlos rompe SFC y las actualizaciones. **Sí se borran**
+(`config/system-binaries-remove.txt`) mspaint, Edge, OneDrive y los ejecutables de telemetría.
+**Recortes (Win+Shift+S) se conserva**: no hay reemplazo Rust maduro para capturar pantalla.
 
 `explorer.exe` es además el escritorio, la barra y el menú Inicio: solo se borra con
 `-DeleteExplorer -Shell "C:\ruta\shell.exe"`, porque sin otro shell el login acaba en pantalla negra.
@@ -59,7 +60,7 @@ Menú de arranque clásico con F8. Recuperación: arrancar desde el USB de zardO
 ## Lo que se elimina
 
 - **Apps:** Copilot, Cortana, Teams, Outlook, Xbox, Clipchamp, Bing, Mapas, Noticias, Tiempo, Your Phone,
-  Solitario, Office Hub, Dev Home, Family, Quick Assist, Notas, To Do, Paint, Recortes, Notepad, Fotos,
+  Solitario, Office Hub, Dev Home, Family, Quick Assist, Notas, To Do, Paint, Notepad, Fotos,
   Calculadora, Terminal… (`config/appx-remove.txt`)
 - **Componentes:** IE, WMP, WordPad, Steps Recorder, Fax, Hello Face, OCR/voz… (`config/capabilities-remove.txt`)
 - **Edge** (WebView2 se conserva) y **OneDrive**

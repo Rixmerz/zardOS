@@ -1,13 +1,8 @@
 # Binarios de Windows que se BORRAN (rutas relativas a la raíz del sistema).
 # Se borran en el build (offline) y otra vez tras cada actualización (zardOS-Update).
-Windows\System32\Taskmgr.exe            # -> bottom
-Windows\System32\notepad.exe            # -> Zed
-Windows\SysWOW64\notepad.exe
-Windows\notepad.exe
-Windows\System32\calc.exe               # -> Kalker
-Windows\SysWOW64\calc.exe
+# Taskmgr, notepad and calc are NOT deleted: they are CBS-owned, deleting them breaks
+# SFC and servicing, so they are only redirected (IFEO) to their Rust replacements.
 Windows\System32\mspaint.exe
-Windows\System32\SnippingTool.exe
 Windows\System32\OneDriveSetup.exe
 Windows\SysWOW64\OneDriveSetup.exe
 Windows\System32\GameBarPresenceWriter.exe
