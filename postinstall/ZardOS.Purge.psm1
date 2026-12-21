@@ -7,8 +7,15 @@ function Remove-ZOwned([string]$Path) {
     # takeown /r on a file writes to stderr; with the caller's ErrorActionPreference=Stop,
     # Windows PowerShell 5.1 turns that 2>&1 output into a terminating error.
     $ErrorActionPreference = 'Continue'
-    & takeown /f $Path /a /r /d y 2>&1 | Out-Null
-    & icacls $Path /grant '*S-1-5-32-544:F' /t /c /q 2>&1 | Out-Null
+    # takeown /r fails on a file ("not a valid directory path") and then takes nothing, so the
+    # delete fails: recurse only into folders.
+    if (Test-Path -LiteralPath $Path -PathType Container) {
+        & takeown /f $Path /a /r /d y 2>&1 | Out-Null
+        & icacls $Path /grant '*S-1-5-32-544:F' /t /c /q 2>&1 | Out-Null
+    } else {
+        & takeown /f $Path /a 2>&1 | Out-Null
+        & icacls $Path /grant '*S-1-5-32-544:F' /c /q 2>&1 | Out-Null
+    }
     Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $Path) { Write-Warning "No se pudo borrar $Path" } else { Write-Host "  - $Path" }
 }

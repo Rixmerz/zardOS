@@ -79,8 +79,13 @@ Write-Host "Instalación: ResultCode=$($res.ResultCode) Reboot=$($res.RebootRequ
 
 if ($res.RebootRequired) {
     # La purga debe correr DESPUÉS del reinicio (los archivos se reemplazan al arrancar).
-    schtasks /Create /TN 'zardOS\PostUpdatePurge' /SC ONSTART /RU SYSTEM /RL HIGHEST /F `
-        /TR "powershell -NoProfile -ExecutionPolicy Bypass -Command `"Import-Module '$Here\ZardOS.Purge.psm1'; Invoke-ZardPurge -Root C:\ -ConfigDir '$Here' -Online; schtasks /Delete /TN zardOS\PostUpdatePurge /F`"" | Out-Null
+    # Register-ScheduledTask, not schtasks /TR: Windows PowerShell 5.1 mangles the nested quotes
+    # on the way to schtasks.exe, which then fails with "Invalid syntax" and no task is made.
+    $cmd = "Import-Module '$Here\ZardOS.Purge.psm1'; Invoke-ZardPurge -Root C:\ -ConfigDir '$Here' -Online; " +
+           "Unregister-ScheduledTask -TaskPath '\zardOS\' -TaskName PostUpdatePurge -Confirm:`$false"
+    $act = New-ScheduledTaskAction powershell.exe "-NoProfile -ExecutionPolicy Bypass -Command `"$cmd`""
+    Register-ScheduledTask -TaskPath '\zardOS\' -TaskName PostUpdatePurge -Action $act `
+        -Trigger (New-ScheduledTaskTrigger -AtStartup) -User SYSTEM -RunLevel Highest -Force | Out-Null
     Write-Host 'Reinicia: la purga se reaplicará en el próximo arranque.'
 } else {
     Invoke-ZardPurge -Root "$env:SystemDrive\" -ConfigDir $Here -Online

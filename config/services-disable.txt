@@ -34,7 +34,8 @@ UserDataSvc
 CDPUserSvc
 AJRouter
 # --- extra: bajo consumo ---
-DoSvc                # Delivery Optimization
+# DoSvc stays on: Windows Update downloads through it (0x80246007 without it).
+# DODownloadMode=0 in performance.reg already turns off peer-to-peer sharing.
 WpnService           # Push notifications de sistema
 edgeupdate
 edgeupdatem
