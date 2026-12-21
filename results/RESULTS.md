@@ -73,10 +73,32 @@ zardOS. Repeat phase C once first logon works.
 | `54930e4` | The build failed when `-OutputIso` pointed at a drive root, for example `D:\zardOS.iso`. |
 | `9640cda` | `Measure-ZardOS` had no boot time on zardOS. Added `boot_logon_seconds`. |
 
+## Phase D: zardOS-Update on the zardOS VM
+
+Run on `ztest` as SYSTEM with `ZardOS-Update.ps1 -NoApps`. The VM uses the ISO from `54930e4`, and the
+fixed scripts from `7c6668d` were copied into `C:\Windows\Setup\Scripts`.
+
+| Check | Result |
+|---|---|
+| Restore point created | Yes: one `zardOS-Update` point per run (0 -> 6). |
+| Cumulative update installs | Yes, after the fix: KB5143579 took the build from 26300.9457 to 26300.10251. .NET KB5137299, Defender, MSRT and an audio driver also report ResultCode 2. Before the fix every download failed with 0x80246007 / 0x80240034, because DoSvc was disabled. |
+| Purge reapplied, without reboot | Yes, after the fix: it deleted OneDriveSetup.exe, GameBarPresenceWriter.exe, DeviceCensus.exe and wsqmcons.exe, which had survived the build because of `takeown /r` on files. |
+| Purge reapplied, after reboot | Yes, after the fix: a binary planted as `wsqmcons.exe` was deleted by `\zardOS\PostUpdatePurge` at the next boot, and the task then removed itself. Before the fix the task was never created (schtasks "Invalid syntax"). This was tested by running the new block on its own, not a full script run that ends in a reboot. |
+| App updates (winget/GitHub) | Not run: `-NoApps`, and the VM has no first-logon apps. |
+
+### After the update (build 26300.10251)
+
+| Check | Result |
+|---|---|
+| `DISM /Online /Cleanup-Image /ScanHealth` | **Fails: "The component store is repairable"** (exit 0, 3 corruptions). CBS.log names the 3 files as `CSI Payload Corrupt`: `img0.jpg`, `img0_1920x1200.jpg` and `img19_1920x1200.jpg`. These are the stock wallpapers that the build overwrites with the zardOS wallpaper (`cd789e6`). The purged binaries are not listed. The wallpaper has to be applied without replacing CBS-owned files. |
+| IFEO redirects (notepad, calc, taskmgr -> Rust apps) | **Not testable:** none of them has a `Debugger` value and `C:\Windows\zardos-shim.exe` is missing. `Setup-ZardOS.ps1` never ran on this VM (see the caveat above), and it is the script that sets them. |
+| Win+Shift+S | Works: the Snipping Tool capture bar opened (Microsoft.ScreenSketch 11.2307.64.0). The zardOS wallpaper and the zardOS-Update desktop shortcut are visible, so `SetupComplete.cmd` ran at least in part. |
+
 ## Not run yet
 
 - **Phase 2.1** (`Test-ZardOSImage`) on the rebuilt ISO.
 - **Phase B** functional checklist: redirects, file associations, Win+E, Win+Shift+S, apps, Brave,
   ArtCraft and the wallpaper.
-- **Phase D** (updates).
+- **IFEO redirects** after an update, once first logon works.
+- **DISM ScanHealth** clean, once the wallpaper stops replacing CBS files.
 - **Phase C with first-logon apps installed.**
