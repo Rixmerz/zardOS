@@ -44,11 +44,13 @@ foreach ($a in $cfg.apps) {
         $dest = Join-Path $dir $a.exe
         try {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-            Invoke-WebRequest $base -OutFile "$dest.download" -UseBasicParsing
+            # -ErrorAction Stop: with 'Continue' a failed download is not caught, and an empty
+            # hash would then "match" an empty expected hash.
+            Invoke-WebRequest $base -OutFile "$dest.download" -UseBasicParsing -ErrorAction Stop
             $want = if ($a.sha256) { $a.sha256 }
-                    else { ((Invoke-WebRequest "$base.sha256" -UseBasicParsing).Content -split '\s+')[0].Trim() }
-            $got  = (Get-FileHash "$dest.download" -Algorithm SHA256).Hash
-            if ($got -ne $want) { throw "SHA-256 mismatch: got $got, release says $want" }
+                    else { ((Invoke-WebRequest "$base.sha256" -UseBasicParsing -ErrorAction Stop).Content -split '\s+')[0].Trim() }
+            $got  = (Get-FileHash "$dest.download" -Algorithm SHA256 -ErrorAction Stop).Hash
+            if (-not $want -or $got -ne $want) { throw "SHA-256 mismatch: got $got, release says $want" }
             if ($a.installer) {
                 # Verified installer: run it silently, then drop it.
                 $setup = Join-Path $dir $a.asset
