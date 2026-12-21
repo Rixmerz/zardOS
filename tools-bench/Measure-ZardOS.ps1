@@ -12,13 +12,13 @@ $r = [ordered]@{
   build            = "$($os.Caption) $($os.BuildNumber)"
   ram_used_mb      = [math]::Round(($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / 1KB)
   processes        = (Get-Process).Count
-  threads          = (Get-Process | Measure-Object -Property Threads -Sum).Count
+  threads          = (Get-Process | ForEach-Object { $_.Threads.Count } | Measure-Object -Sum).Sum
   services_running = (Get-Service | Where-Object Status -eq Running).Count
   cpu_idle_avg_pct = [math]::Round(($cpu | Measure-Object -Average).Average, 2)
   interrupts_sec   = [math]::Round(($wakes | Measure-Object -Average).Average)
   disk_used_gb     = [math]::Round((Get-PSDrive C).Used / 1GB, 1)
   boot_seconds     = (Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Diagnostics-Performance/Operational';Id=100} -MaxEvents 1 -ErrorAction SilentlyContinue |
-                      ForEach-Object { [math]::Round(([xml]$_.ToXml()).Event.EventData.Data[1].'#text' / 1000, 1) })
+                      ForEach-Object { [math]::Round([int](([xml]$_.ToXml()).Event.EventData.Data | Where-Object Name -eq 'BootTime').'#text' / 1000, 1) })
   discharge_mw     = if ($batt) { $batt[0].DischargeRate } else { $null }
   power_plan       = (powercfg /getactivescheme) -replace '.*\((.*)\).*','$1'
 }
