@@ -34,16 +34,19 @@ foreach ($a in $cfg.apps) {
     } elseif ($a.cargo) {
         cargo install --locked $a.cargo
     } elseif ($a.github) {
-        # Portable exe from the latest GitHub release, checked against the release's .sha256.
+        # Portable exe from a GitHub release. With 'version' + 'sha256' in the config both are pinned
+        # (for projects that publish no .sha256); otherwise the latest release and its .sha256.
         # Per-user folder so the app can update itself without admin rights.
         $dir = "$env:LOCALAPPDATA\Programs\$($a.name)"
         New-Item -ItemType Directory -Force $dir | Out-Null
-        $base = "https://github.com/$($a.github)/releases/latest/download/$($a.asset)"
+        $base = if ($a.version) { "https://github.com/$($a.github)/releases/download/$($a.version)/$($a.asset)" }
+                else { "https://github.com/$($a.github)/releases/latest/download/$($a.asset)" }
         $dest = Join-Path $dir $a.exe
         try {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
             Invoke-WebRequest $base -OutFile "$dest.download" -UseBasicParsing
-            $want = ((Invoke-WebRequest "$base.sha256" -UseBasicParsing).Content -split '\s+')[0].Trim()
+            $want = if ($a.sha256) { $a.sha256 }
+                    else { ((Invoke-WebRequest "$base.sha256" -UseBasicParsing).Content -split '\s+')[0].Trim() }
             $got  = (Get-FileHash "$dest.download" -Algorithm SHA256).Hash
             if ($got -ne $want) { throw "SHA-256 mismatch: got $got, release says $want" }
             Move-Item "$dest.download" $dest -Force
