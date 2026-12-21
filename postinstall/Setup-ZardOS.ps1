@@ -27,12 +27,16 @@ if ($cfg.apps | Where-Object cargo) {
 }
 
 # 3. Instalar
+$failed = @()
 foreach ($a in $cfg.apps) {
     Write-Host "==> $($a.name) ($($a.role))"
     if ($a.winget) {
         winget install -e --id $a.winget --silent --accept-source-agreements --accept-package-agreements
+        # winget checks the manifest's SHA-256 itself. 0x8A15002B = already installed.
+        if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335189) { $failed += "$($a.name) (winget $LASTEXITCODE)" }
     } elseif ($a.cargo) {
         cargo install --locked $a.cargo
+        if ($LASTEXITCODE -ne 0) { $failed += "$($a.name) (cargo $LASTEXITCODE)" }
     } elseif ($a.github) {
         # Portable exe from a GitHub release. With 'version' + 'sha256' in the config both are pinned
         # (for projects that publish no .sha256); otherwise the latest release and its .sha256.
@@ -58,17 +62,20 @@ foreach ($a in $cfg.apps) {
                 $p = if ($setup -like '*.msi') {
                     Start-Process msiexec.exe -ArgumentList (@('/i', "`"$setup`"") + $a.installer) -Wait -PassThru
                 } else { Start-Process $setup -ArgumentList $a.installer -Wait -PassThru }
-                if ($p.ExitCode -ne 0) { Write-Warning "$($a.name): el instalador salió con $($p.ExitCode)" }
+                if ($p.ExitCode -ne 0) { $failed += "$($a.name) (installer $($p.ExitCode))" }
                 Remove-Item $setup -ErrorAction SilentlyContinue
             } else {
                 Move-Item "$dest.download" $dest -Force
             }
         } catch {
-            Write-Warning "No se pudo instalar $($a.name): $_"
+            $failed += "$($a.name) ($_)"
             Remove-Item "$dest.download" -ErrorAction SilentlyContinue
         }
     }
 }
+# One summary at the end: a warning per app scrolls away in a long first-logon run.
+if ($failed) { Write-Warning ("No se instalaron: " + ($failed -join '; ')) }
+else { Write-Host '==> Todas las apps instaladas' }
 $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User') + ";$env:USERPROFILE\.cargo\bin"
 
 function Find-Exe($name) {
