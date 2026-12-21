@@ -23,8 +23,8 @@ microsoft.windowscommunicationsapps
 Microsoft.WindowsFeedbackHub
 Microsoft.WindowsMaps
 Microsoft.WindowsSoundRecorder
-Microsoft.WindowsTerminal        # reemplazado por WezTerm/Alacritty
-Microsoft.WindowsNotepad         # reemplazado por Zed/Helix
+Microsoft.WindowsTerminal        # reemplazado por Alacritty
+Microsoft.WindowsNotepad         # reemplazado por Microsoft Edit
 Microsoft.Paint
 Microsoft.Windows.Photos         # reemplazado por Oculante
 Microsoft.ScreenSketch

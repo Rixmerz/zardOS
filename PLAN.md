@@ -90,11 +90,11 @@ imagen no es más pequeña. Escrito sin haberlo ejecutado nunca: corrige lo que 
 
 Checklist funcional (anota el resultado en `results/RESULTS.md`):
 - [ ] El escritorio carga (Explorer) y el menú Inicio abre.
-- [ ] Ctrl+Shift+Esc → **bottom** (en WezTerm).
-- [ ] `notepad` → Zed; doble clic en un `.txt` → Zed; en un `.png` → Oculante.
+- [ ] Ctrl+Shift+Esc → **Argus**.
+- [ ] `notepad` → Edit (en Alacritty); doble clic en un `.txt` → Edit; en un `.md` → Zed; en un `.png` → Oculante; en un `.zip` → HatchZip.
 - [ ] Win+E y doble clic en una carpeta → Arke.
 - [ ] `calc` → Kalker.
-- [ ] Están instalados yazi, nu, rg, fd, eza, bat, dust, procs, zoxide, starship y ouch (`where.exe ...`).
+- [ ] Están instalados yazi, nu, rg, fd, eza, bat, dust, procs, zoxide, starship, ouch, btm y hatchzip (`where.exe ...`).
 - [ ] komorebi arranca solo en el login.
 - [ ] No existen Edge, OneDrive, Teams, Copilot, Xbox, Clipchamp ni Outlook.
 - [ ] `manage-bde -status` → sin cifrar; `reagentc /info` → deshabilitado.
@@ -105,7 +105,10 @@ Checklist funcional (anota el resultado en `results/RESULTS.md`):
 **Riesgos conocidos:**
 - **Redirecciones IFEO**: pasan por `C:\Windows\zardos-shim.exe` (Rust, `shim/`), que descarta la ruta
   del exe original que Windows antepone (con tests unitarios; **nunca ejecutado en Windows**).
-  Comprueba que `notepad x.txt` abre x.txt en Zed y que Ctrl+Shift+Esc abre bottom.
+  Comprueba que `notepad x.txt` abre x.txt en Edit y que Ctrl+Shift+Esc abre Argus.
+- **Argus**: el exe instalado se busca como `Argus.exe` (nombre sin verificar en Windows) y su sensor de kernel
+  (driver PawnIO) queda **apagado**; no lo actives. Un antivirus puede marcar el `Debugger` de IFEO de
+  `taskmgr.exe` (Kaspersky: `HEUR:Trojan.Multi.Ifeodeb.a`): es la redirección, no un virus.
 - **Borrar `Taskmgr.exe`**: se espera que IFEO siga redirigiendo aunque el archivo no exista.
   Compruébalo; si no funciona, Ctrl+Shift+Esc necesita una tecla rápida en whkd.
 - **IDs de winget**: algunos (`woelper.Oculante`, `Clement.bottom`, `sxyazi.yazi`)
@@ -113,7 +116,7 @@ Checklist funcional (anota el resultado en `results/RESULTS.md`):
 - **Arke** no está en winget: se baja `arke.exe` del último release de GitHub y se verifica con su `.sha256`.
   Si no abre la carpeta pasada como `"%1"` o Win+E sigue en Explorer (Windows lo envía directo desde fines
   de 2026), activa en Arke "Open folders in Arke" y "Win+E ... open Arke too"; si nada sirve,
-  usa **yazi** dentro de WezTerm como gestor por defecto para carpetas.
+  usa **yazi** dentro de Alacritty como gestor por defecto para carpetas.
 - **Microsoft Store/App Installer**: si winget no aparece, instala App Installer desde
   https://github.com/microsoft/winget-cli/releases.
 

@@ -18,14 +18,14 @@ y con las apps por defecto **reemplazadas por alternativas escritas en Rust**.
 | Windows 11 | Rust | Cómo se reemplaza |
 |---|---|---|
 | Explorador de archivos | **Arke** (GUI, Rust + GPUI) / **yazi** (TUI) | Win+E y abrir carpeta → Arke |
-| Administrador de tareas | **bottom** (`btm`) | `Taskmgr.exe` redirigido (IFEO) → Ctrl+Shift+Esc abre bottom |
-| Bloc de notas | **Zed** | Appx eliminada + `notepad.exe` redirigido + asociaciones |
+| Administrador de tareas | **Argus** (GUI, GPUI) / **bottom** (TUI) | `Taskmgr.exe` redirigido (IFEO) → Ctrl+Shift+Esc abre Argus |
+| Bloc de notas | **Microsoft Edit** (TUI) / **Zed** (código) | Appx eliminada + `notepad.exe` redirigido a Edit + asociaciones |
 | Fotos | **Oculante** | Appx eliminada + asociaciones de imagen |
 | Calculadora | **Kalker** | Appx eliminada + `calc.exe` redirigido |
-| Windows Terminal | **WezTerm** + **Nushell** | Appx eliminada |
+| Windows Terminal | **Alacritty** + **Nushell** | Appx eliminada |
 | Snap Layouts | **komorebi** + **whkd** | autostart |
 | Windows Search | **fd** + **ripgrep** | servicio `WSearch` deshabilitado |
-| Extractor ZIP | **ouch** | — |
+| Extractor ZIP | **HatchZip** (GUI) / **ouch** (CLI) | Asociaciones de .zip, .7z, .rar… |
 | CLI | eza, bat, dust, procs, zoxide, starship | — |
 
 Lista editable en `config/rust-apps.json`.

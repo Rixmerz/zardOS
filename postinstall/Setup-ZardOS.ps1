@@ -49,7 +49,16 @@ foreach ($a in $cfg.apps) {
                     else { ((Invoke-WebRequest "$base.sha256" -UseBasicParsing).Content -split '\s+')[0].Trim() }
             $got  = (Get-FileHash "$dest.download" -Algorithm SHA256).Hash
             if ($got -ne $want) { throw "SHA-256 mismatch: got $got, release says $want" }
-            Move-Item "$dest.download" $dest -Force
+            if ($a.installer) {
+                # Verified installer: run it silently, then drop it.
+                $setup = Join-Path $dir $a.asset
+                Move-Item "$dest.download" $setup -Force
+                $p = Start-Process $setup -ArgumentList $a.installer -Wait -PassThru
+                if ($p.ExitCode -ne 0) { Write-Warning "$($a.name): el instalador salió con $($p.ExitCode)" }
+                Remove-Item $setup -ErrorAction SilentlyContinue
+            } else {
+                Move-Item "$dest.download" $dest -Force
+            }
         } catch {
             Write-Warning "No se pudo instalar $($a.name): $_"
             Remove-Item "$dest.download" -ErrorAction SilentlyContinue
@@ -61,19 +70,19 @@ $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Env
 function Find-Exe($name) {
     $c = Get-Command $name -ErrorAction SilentlyContinue
     if ($c) { return $c.Source }
-    Get-ChildItem "$env:ProgramFiles","$env:LOCALAPPDATA\Programs","$env:LOCALAPPDATA\Microsoft\WinGet\Packages" `
+    Get-ChildItem "$env:ProgramFiles","${env:ProgramFiles(x86)}","$env:LOCALAPPDATA\Programs","$env:LOCALAPPDATA\Microsoft\WinGet\Packages" `
         -Filter $name -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
 }
 
 # 4. Redirigir binarios de sistema (IFEO) a través de zardos-shim.exe, que descarta la ruta
 #    del exe original que Windows antepone. Funciona aunque el exe original esté borrado.
-$wez  = Find-Exe 'wezterm.exe'
+$term = Find-Exe 'alacritty.exe'
 $shim = "$env:WINDIR\zardos-shim.exe"
 Copy-Item "$Here\zardos-shim.exe" $shim -Force -ErrorAction SilentlyContinue
 foreach ($a in $cfg.apps | Where-Object redirect) {
     $exe = Find-Exe $a.exe
     if (-not $exe) { Write-Warning "No encontrado $($a.exe); no se redirige $($a.redirect)"; continue }
-    $target = if ($a.terminal -and $wez) { "`"$wez`" start `"$exe`"" } else { "`"$exe`"" }
+    $target = if ($a.terminal -and $term) { "`"$term`" -e `"$exe`"" } else { "`"$exe`"" }
     $cmd = if (Test-Path $shim) { "`"$shim`" $target --" } else { $target }
     $k = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\$($a.redirect)"
     New-Item $k -Force | Out-Null
@@ -85,7 +94,8 @@ foreach ($a in $cfg.apps | Where-Object redirect) {
 foreach ($a in $cfg.apps | Where-Object assoc) {
     $exe = Find-Exe $a.exe; if (-not $exe) { continue }
     $progId = "zardOS.$($a.name)"
-    cmd /c "ftype $progId=`"$exe`" `"%1`"" | Out-Null
+    $open = if ($a.terminal -and $term) { "`"$term`" -e `"$exe`" `"%1`"" } else { "`"$exe`" `"%1`"" }
+    cmd /c "ftype $progId=$open" | Out-Null
     foreach ($ext in $a.assoc) { cmd /c "assoc $ext=$progId" | Out-Null }
 }
 
