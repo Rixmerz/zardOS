@@ -1,0 +1,53 @@
+Windows Registry Editor Version 5.00
+
+; ===== zardOS: rendimiento + bajo consumo (hives offline) =====
+
+; --- Sin apps UWP en segundo plano (CPU/RAM/batería) ---
+[HKEY_LOCAL_MACHINE\zSOFTWARE\Policies\Microsoft\Windows\AppPrivacy]
+"LetAppsRunInBackground"=dword:00000002
+
+; --- Game DVR / Game Bar off (graba en segundo plano) ---
+[HKEY_LOCAL_MACHINE\zSOFTWARE\Policies\Microsoft\Windows\GameDVR]
+"AllowGameDVR"=dword:00000000
+[HKEY_LOCAL_MACHINE\zNTUSER\System\GameConfigStore]
+"GameDVR_Enabled"=dword:00000000
+
+; --- Delivery Optimization: sin P2P (ancho de banda/CPU) ---
+[HKEY_LOCAL_MACHINE\zSOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization]
+"DODownloadMode"=dword:00000000
+
+; --- Prioridad a programas en primer plano, MMCSS sin reserva para multimedia ---
+[HKEY_LOCAL_MACHINE\zSYSTEM\ControlSet001\Control\PriorityControl]
+"Win32PrioritySeparation"=dword:00000026
+[HKEY_LOCAL_MACHINE\zSOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile]
+"SystemResponsiveness"=dword:0000000a
+"NetworkThrottlingIndex"=dword:0000000a
+
+; --- Arranque: sin retardo de apps de inicio ---
+[HKEY_LOCAL_MACHINE\zNTUSER\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize]
+"StartupDelayInMSec"=dword:00000000
+
+; --- Efectos visuales mínimos (menos GPU/CPU) ---
+[HKEY_LOCAL_MACHINE\zNTUSER\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects]
+"VisualFXSetting"=dword:00000002
+[HKEY_LOCAL_MACHINE\zNTUSER\Control Panel\Desktop]
+"MenuShowDelay"="0"
+"UserPreferencesMask"=hex:90,12,03,80,10,00,00,00
+[HKEY_LOCAL_MACHINE\zNTUSER\Control Panel\Desktop\WindowMetrics]
+"MinAnimate"="0"
+[HKEY_LOCAL_MACHINE\zNTUSER\Software\Microsoft\Windows\DWM]
+"EnableAeroPeek"=dword:00000000
+
+; --- Power Throttling ACTIVO (Windows baja frecuencia a procesos en 2º plano) ---
+[HKEY_LOCAL_MACHINE\zSYSTEM\ControlSet001\Control\Power\PowerThrottling]
+"PowerThrottlingOff"=dword:00000000
+
+; --- NTFS: sin marca de último acceso ni nombres 8.3 (menos escrituras) ---
+[HKEY_LOCAL_MACHINE\zSYSTEM\ControlSet001\Control\FileSystem]
+"NtfsDisableLastAccessUpdate"=dword:80000001
+"NtfsDisable8dot3NameCreation"=dword:00000001
+
+; --- Sin hibernación (libera hiberfil.sys = RAM en disco). El suspender sigue disponible ---
+[HKEY_LOCAL_MACHINE\zSYSTEM\ControlSet001\Control\Power]
+"HibernateEnabled"=dword:00000000
+"HibernateEnabledDefault"=dword:00000000

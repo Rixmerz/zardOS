@@ -43,6 +43,18 @@ Lista editable en `config/rust-apps.json`.
 - **Tweaks:** sin Recall/Copilot, sin anuncios ni apps sugeridas, sin widgets, sin búsqueda web,
   tema oscuro sin transparencia, menú contextual clásico, sin almacenamiento reservado.
 
+## Potente y de bajo consumo
+
+- **Menos procesos:** sin apps en segundo plano, sin Game DVR, sin P2P de updates, sin indexador ni SysMain,
+  ~45 servicios deshabilitados, tareas de telemetría fuera.
+- **Plan de energía `zardOS Eficiente`** (`postinstall/Set-PowerPlan.ps1`): CPU al 100% y turbo bajo carga,
+  5% mínimo con aparcamiento de núcleos, EPP equilibrado, PCIe ASPM, suspensión selectiva de USB y sin hibernación.
+  Para jugar o compilar: `Set-PowerPlan.ps1 -Max` (Ultimate Performance).
+- **Respuesta:** prioridad al programa en primer plano, menú sin retardo, inicio sin espera, efectos visuales mínimos.
+- **Disco:** NTFS sin marca de último acceso ni nombres 8.3, sin hiberfil.sys ni almacenamiento reservado.
+- **Opcional `-DisableVBS`:** apaga VBS/Memory Integrity (+5-15% CPU/juegos, menos protección).
+- **Apps Rust:** nativas, sin Electron (Spacedrive usa Tauri + WebView2), arrancan en milisegundos y usan poca RAM.
+
 ## Uso
 
 Requisitos: Windows 10/11, PowerShell como Administrador, [Windows ADK](https://learn.microsoft.com/windows-hardware/get-started/adk-install) (Deployment Tools → `oscdimg.exe`) y una ISO oficial de Windows 11.
@@ -52,7 +64,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\build\Build-ZardOS.ps1 -SourceIso D:\Win11_24H2_x64.iso -Edition "Windows 11 Pro"
 ```
 
-Opciones: `-KeepEdge`, `-NoBypassRequirements`, `-Compression recovery` (ISO más pequeña, build más lento).
+Opciones: `-DisableVBS`, `-KeepEdge`, `-NoBypassRequirements`, `-Compression recovery` (ISO más pequeña, build más lento).
 
 ## Notas
 

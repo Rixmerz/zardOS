@@ -26,6 +26,7 @@ param(
     [string] $OutputIso   = "$PSScriptRoot\..\out\zardOS.iso",
     [switch] $KeepEdge,
     [switch] $NoBypassRequirements,
+    [switch] $DisableVBS,
     [ValidateSet('max','fast','recovery')] [string] $Compression = 'max'
 )
 
@@ -135,8 +136,12 @@ try {
             $k = "HKLM:\zSYSTEM\ControlSet001\Services\$svc"
             if (Test-Path $k) { Set-ItemProperty $k -Name Start -Value 4 -Type DWord; Log "  - servicio $svc" }
         }
-        & reg import (Join-Path $ConfigDir 'tweaks.reg') 2>$null
-        if ($LASTEXITCODE -ne 0) { Write-Warning 'reg import devolvió error; revisa tweaks.reg' }
+        $regs = @('tweaks.reg', 'performance.reg')
+        if ($DisableVBS) { $regs += 'performance-vbs-off.reg' }
+        foreach ($r in $regs) {
+            & reg import (Join-Path $ConfigDir $r) 2>$null
+            if ($LASTEXITCODE -ne 0) { Write-Warning "reg import devolvió error en $r" }
+        }
         # Quitar la entrada de OneDrive del perfil por defecto
         Remove-ItemProperty 'HKLM:\zNTUSER\Software\Microsoft\Windows\CurrentVersion\Run' -Name OneDriveSetup -ErrorAction SilentlyContinue
     } finally {

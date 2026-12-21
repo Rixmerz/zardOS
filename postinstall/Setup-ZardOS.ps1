@@ -92,5 +92,11 @@ if ($kom) {
     Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name komorebi -Value "`"$kom`" start --whkd"
 }
 
+# 9. Plan de energía eficiente + quitar apps de inicio inútiles
+& "$Here\Set-PowerPlan.ps1"
+Get-ScheduledTask -TaskPath '\Microsoft\Windows\*' -ErrorAction SilentlyContinue |
+    Where-Object { $_.TaskName -match 'Consolidator|UsbCeip|Compatibility Appraiser|ProgramDataUpdater|QueueReporting|Proxy|MapsUpdateTask' } |
+    Disable-ScheduledTask -ErrorAction SilentlyContinue | Out-Null
+
 schtasks /Delete /TN "zardOS\FirstLogon" /F | Out-Null
 Stop-Transcript | Out-Null

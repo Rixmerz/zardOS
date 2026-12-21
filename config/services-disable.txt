@@ -33,3 +33,11 @@ UnistoreSvc
 UserDataSvc
 CDPUserSvc
 AJRouter
+# --- extra: bajo consumo ---
+DoSvc                # Delivery Optimization
+WpnService           # Push notifications de sistema
+edgeupdate
+edgeupdatem
+Spooler              # Impresión (quítalo de esta lista si imprimes)
+TabletInputService   # Teclado táctil/escritura (quítalo en tablets)
+stisvc               # Escáneres/cámaras WIA
