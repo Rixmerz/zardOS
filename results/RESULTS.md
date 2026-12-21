@@ -1,0 +1,82 @@
+# zardOS results
+
+Measured on 2026-12-21. Both VMs ran on the same host with the same libvirt layout: 8 GB RAM, 4 vCPU,
+OVMF without Secure Boot, TPM 2.0, SATA disk, e1000e NIC. The base image is Windows 11 Pro build 26300
+(`Windows11_Client_x64_en-us_26300_9457.iso`).
+
+- **stock** (`zstock`): installed unattended from the original ISO.
+- **zardOS** (`ztest`): installed from `zardOS-test.iso`. It was built from commit `54930e4` and has the
+  test answer file in place of `autounattend.xml`. The SHA-256 of the ISO is
+  `dfef8f3a91a31aa78a1984f9c8fe8022546a989b77ff4e564e9710fd3c456b5a`.
+
+## Phase C: idle footprint
+
+Each run comes from a real reboot. The script was started 5 minutes after the guest agent answered, and
+the run used `tools-bench/Measure-ZardOS.ps1 -Seconds 60` at commit `9640cda`. PLAN.md asks for
+`-Seconds 120`, so these runs are shorter than the plan. Raw data: `stock-run{1,2,3}.json` and
+`zardos-run{1,2,3}.json`.
+
+| Metric (median of 3) | stock | zardOS | Change |
+|---|---|---|---|
+| RAM used, idle (MB) | 2181 | 1816 | -365 (-17%) |
+| Boot to first logon, `boot_logon_seconds` (s) | 12.5 | 9.6 | -2.9 (-23%) |
+| Disk used on C: (GB) | 21.8 | 16.8 | -5.0 |
+| Processes | 126 | 105 | -21 |
+| Threads | 1333 | 1013 | -320 |
+| Running services | 84 | 75 | -9 |
+| CPU load, `cpu_idle_avg_pct` (%) | 3.08 | 5.80 | +2.72 |
+| Interrupts/s | 1023 | 1013 | -10 |
+
+Per run:
+
+| Run | stock RAM / boot / procs / CPU | zardOS RAM / boot / procs / CPU |
+|---|---|---|
+| 1 | 2181 MB / 20.8 s / 125 / 5.44% | 1816 MB / 10.3 s / 105 / 5.80% |
+| 2 | 2167 MB / 12.5 s / 126 / 3.08% | 1832 MB / 9.6 s / 106 / 5.05% |
+| 3 | 2213 MB / 12.4 s / 128 / 2.73% | 1773 MB / 6.7 s / 103 / 8.95% |
+
+Notes:
+
+- `cpu_idle_avg_pct` holds the average of `\Processor(_Total)\% Processor Time`. That is CPU load, not
+  idle time. Both values are low and spread widely between runs, so 3 runs do not show a real
+  difference.
+- `boot_seconds` reads event 100 of the Diagnostics-Performance log, which zardOS turns off, so it is
+  null on zardOS. `boot_logon_seconds` measures the time from kernel start (Kernel-General 12) to the
+  first user logon (Winlogon 7001), and it works on both systems.
+- `discharge_mw` is null because a VM has no battery.
+
+### Earlier runs (`*-v1-run*.json`)
+
+The first set was measured before `9640cda` and has no `boot_logon_seconds`. On zardOS it was taken from
+the same install. Medians:
+
+- **stock:** 2216 MB, `boot_seconds` 49.0 s, 21.1 GB, 125 processes, 9.01% CPU.
+- **zardOS:** 1843 MB, `boot_seconds` null, 16.8 GB, 106 processes, 5.33% CPU.
+
+The same comparison holds: about 17% less RAM, about 4.3 GB less disk, and 19 fewer processes.
+
+## Caveat: zardOS was measured without its first-logon apps
+
+The zardOS VM has no `C:\ProgramData\zardOS\setup.log` and no tasks under `\zardOS\`. That means the
+first-logon task from `SetupComplete.cmd` either was not created or did not run, so none of the 27 apps
+in `config/rust-apps.json` were installed. These numbers describe the purged base image, not a finished
+zardOS. Repeat phase C once first logon works.
+
+## Bugs found while measuring
+
+| Commit | Problem |
+|---|---|
+| `09ccc3f` | No zardOS ISO could install. The build deleted `Winre.wim`, and Windows 11 Setup stops with 0x80070003 when it cannot extract it. |
+| `c0b8259` | `Measure-ZardOS`: `threads` reported the process count, and `boot_seconds` read a timestamp field, so it came back empty. |
+| `7c46f70` | `Remove-ZOwned` aborted the build when the caller set `ErrorActionPreference=Stop`. |
+| `2b57799` | On build 26300 the UCPD driver blocks writing `Policies\Microsoft\Dsh`. The build now removes the Widgets package instead. |
+| `54930e4` | The build failed when `-OutputIso` pointed at a drive root, for example `D:\zardOS.iso`. |
+| `9640cda` | `Measure-ZardOS` had no boot time on zardOS. Added `boot_logon_seconds`. |
+
+## Not run yet
+
+- **Phase 2.1** (`Test-ZardOSImage`) on the rebuilt ISO.
+- **Phase B** functional checklist: redirects, file associations, Win+E, Win+Shift+S, apps, Brave,
+  ArtCraft and the wallpaper.
+- **Phase D** (updates).
+- **Phase C with first-logon apps installed.**

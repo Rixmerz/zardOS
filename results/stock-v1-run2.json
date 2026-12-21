@@ -1,0 +1,13 @@
+{
+  "build": "Microsoft Windows 11 Pro 26300",
+  "ram_used_mb": 2191,
+  "processes": 135,
+  "threads": 1521,
+  "services_running": 92,
+  "cpu_idle_avg_pct": 21.19,
+  "interrupts_sec": 1040,
+  "disk_used_gb": 21.1,
+  "boot_seconds": 40.8,
+  "discharge_mw": null,
+  "power_plan": "Balanced"
+}
