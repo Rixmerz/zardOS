@@ -1,0 +1,48 @@
+# Paquetes Appx provisionados a eliminar (match por prefijo de DisplayName).
+# Una línea por patrón. '#' = comentario.
+Clipchamp.Clipchamp
+Microsoft.549981C3F5F10          # Cortana
+Microsoft.BingNews
+Microsoft.BingSearch
+Microsoft.BingWeather
+Microsoft.Copilot
+Microsoft.GamingApp
+Microsoft.GetHelp
+Microsoft.Getstarted
+Microsoft.MicrosoftOfficeHub
+Microsoft.MicrosoftSolitaireCollection
+Microsoft.MicrosoftStickyNotes
+Microsoft.OutlookForWindows
+Microsoft.People
+Microsoft.PowerAutomateDesktop
+Microsoft.Todos
+Microsoft.Windows.DevHome
+Microsoft.WindowsAlarms
+Microsoft.WindowsCamera
+microsoft.windowscommunicationsapps
+Microsoft.WindowsFeedbackHub
+Microsoft.WindowsMaps
+Microsoft.WindowsSoundRecorder
+Microsoft.WindowsTerminal        # reemplazado por WezTerm/Alacritty
+Microsoft.WindowsNotepad         # reemplazado por Zed/Helix
+Microsoft.Paint
+Microsoft.Windows.Photos         # reemplazado por Oculante
+Microsoft.ScreenSketch
+Microsoft.Xbox.TCUI
+Microsoft.XboxGameOverlay
+Microsoft.XboxGamingOverlay
+Microsoft.XboxIdentityProvider
+Microsoft.XboxSpeechToTextOverlay
+Microsoft.YourPhone
+Microsoft.ZuneMusic
+Microsoft.ZuneVideo
+MicrosoftCorporationII.MicrosoftFamily
+MicrosoftCorporationII.QuickAssist
+MicrosoftTeams
+MSTeams
+Microsoft.Windows.Ai.Copilot.Provider
+Microsoft.Edge.GameAssist
+Microsoft.WindowsCalculator      # reemplazado por Kalker
+# Descomenta si NO quieres Store (perderás winget vía App Installer):
+# Microsoft.WindowsStore
+# Microsoft.DesktopAppInstaller

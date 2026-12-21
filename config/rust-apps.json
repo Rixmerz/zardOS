@@ -1,0 +1,24 @@
+{
+  "_comment": "Apps en Rust que REEMPLAZAN a las de Windows 11. 'replaces' = lo que se elimina/redirige. 'winget' id o 'cargo' crate como fuente.",
+  "apps": [
+    { "name": "Spacedrive",  "role": "Gestor de archivos (GUI)", "replaces": "Explorer (ventanas de carpetas)", "winget": "spacedrive.Spacedrive" },
+    { "name": "yazi",        "role": "Gestor de archivos (TUI)", "replaces": "-",                  "winget": "sxyazi.yazi" },
+    { "name": "bottom",      "role": "Administrador de tareas",  "replaces": "Taskmgr.exe",        "winget": "Clement.bottom", "redirect": "Taskmgr.exe", "exe": "btm.exe", "terminal": true },
+    { "name": "WezTerm",     "role": "Terminal",                 "replaces": "Windows Terminal / conhost", "winget": "wez.wezterm" },
+    { "name": "Nushell",     "role": "Shell",                    "replaces": "-",                  "winget": "Nushell.Nushell" },
+    { "name": "Zed",         "role": "Editor de texto/código",   "replaces": "Notepad",            "winget": "ZedIndustries.Zed", "redirect": "notepad.exe", "exe": "zed.exe", "assoc": [".txt",".log",".ini",".md",".json",".xml",".cfg"] },
+    { "name": "Oculante",    "role": "Visor de imágenes",        "replaces": "Fotos",              "winget": "woelper.Oculante", "exe": "oculante.exe", "assoc": [".png",".jpg",".jpeg",".gif",".bmp",".webp",".tif",".tiff"] },
+    { "name": "Kalker",      "role": "Calculadora",              "replaces": "Calculadora",        "cargo": "kalker", "redirect": "calc.exe", "exe": "kalker.exe", "terminal": true },
+    { "name": "ouch",        "role": "Compresor/descompresor",   "replaces": "Extractor ZIP",      "cargo": "ouch" },
+    { "name": "komorebi",    "role": "Gestor de ventanas tiling","replaces": "Snap Layouts",       "winget": "LGUG2Z.komorebi" },
+    { "name": "whkd",        "role": "Atajos de teclado",        "replaces": "-",                  "winget": "LGUG2Z.whkd" },
+    { "name": "ripgrep",     "role": "Búsqueda de texto",        "replaces": "findstr",            "winget": "BurntSushi.ripgrep.MSVC" },
+    { "name": "fd",          "role": "Búsqueda de archivos",     "replaces": "Windows Search",     "winget": "sharkdp.fd" },
+    { "name": "dust",        "role": "Uso de disco",             "replaces": "-",                  "winget": "bootandy.dust" },
+    { "name": "procs",       "role": "Lista de procesos",        "replaces": "tasklist",           "cargo": "procs" },
+    { "name": "bat",         "role": "Visor de texto (CLI)",     "replaces": "type/more",          "winget": "sharkdp.bat" },
+    { "name": "eza",         "role": "Listado de archivos",      "replaces": "dir",                "winget": "eza-community.eza" },
+    { "name": "zoxide",      "role": "Navegación (cd)",          "replaces": "-",                  "winget": "ajeetdsouza.zoxide" },
+    { "name": "starship",    "role": "Prompt",                   "replaces": "-",                  "winget": "Starship.Starship" }
+  ]
+}

@@ -1,0 +1,96 @@
+<#
+  zardOS - primer arranque.
+  Instala las apps en Rust de rust-apps.json y ELIMINA / REDIRIGE las equivalentes de Windows 11:
+    - Appx restantes (por si algo se reinstaló)  -> Remove-AppxPackage
+    - Binarios de sistema (notepad, calc, taskmgr) -> IFEO "Debugger" redirige a la app Rust
+      (borrar taskmgr.exe/explorer.exe rompe SFC/Windows Update; la redirección es el método robusto)
+    - Asociaciones de archivo -> la app Rust
+#>
+$ErrorActionPreference = 'Continue'
+$Here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Log  = "$env:ProgramData\zardOS\setup.log"
+New-Item -ItemType Directory -Force (Split-Path $Log) | Out-Null
+Start-Transcript -Path $Log -Append | Out-Null
+
+$cfg = Get-Content "$Here\rust-apps.json" -Raw | ConvertFrom-Json
+
+# 1. Esperar a winget (App Installer)
+for ($i = 0; $i -lt 30 -and -not (Get-Command winget -ErrorAction SilentlyContinue); $i++) { Start-Sleep 10 }
+
+# 2. Rust toolchain para las apps que solo existen en crates.io
+if ($cfg.apps | Where-Object cargo) {
+    if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+        winget install -e --id Rustlang.Rustup --silent --accept-source-agreements --accept-package-agreements
+        $env:Path += ";$env:USERPROFILE\.cargo\bin"
+        rustup default stable
+    }
+}
+
+# 3. Instalar
+foreach ($a in $cfg.apps) {
+    Write-Host "==> $($a.name) ($($a.role))"
+    if ($a.winget) {
+        winget install -e --id $a.winget --silent --accept-source-agreements --accept-package-agreements
+    } elseif ($a.cargo) {
+        cargo install --locked $a.cargo
+    }
+}
+$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User') + ";$env:USERPROFILE\.cargo\bin"
+
+function Find-Exe($name) {
+    $c = Get-Command $name -ErrorAction SilentlyContinue
+    if ($c) { return $c.Source }
+    Get-ChildItem "$env:ProgramFiles","$env:LOCALAPPDATA\Programs","$env:LOCALAPPDATA\Microsoft\WinGet\Packages" `
+        -Filter $name -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+}
+
+# 4. Redirigir binarios de sistema (IFEO)
+$wez = Find-Exe 'wezterm.exe'
+foreach ($a in $cfg.apps | Where-Object redirect) {
+    $exe = Find-Exe $a.exe
+    if (-not $exe) { Write-Warning "No encontrado $($a.exe); no se redirige $($a.redirect)"; continue }
+    $cmd = if ($a.terminal -and $wez) { "`"$wez`" start -- `"$exe`"" } else { "`"$exe`"" }
+    $k = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\$($a.redirect)"
+    New-Item $k -Force | Out-Null
+    Set-ItemProperty $k -Name Debugger -Value $cmd
+    Write-Host "    $($a.redirect) -> $cmd"
+}
+
+# 5. Asociaciones de archivo
+foreach ($a in $cfg.apps | Where-Object assoc) {
+    $exe = Find-Exe $a.exe; if (-not $exe) { continue }
+    $progId = "zardOS.$($a.name)"
+    cmd /c "ftype $progId=`"$exe`" `"%1`"" | Out-Null
+    foreach ($ext in $a.assoc) { cmd /c "assoc $ext=$progId" | Out-Null }
+}
+
+# 6. Gestor de archivos: Win+E y "abrir carpeta" -> Spacedrive
+$sd = Find-Exe 'Spacedrive.exe'
+if ($sd) {
+    # Win+E
+    $k = 'HKCU:\Software\Classes\CLSID\{52205fd8-5dfb-447d-801a-d0b52f2e83e1}\shell\opennewwindow\command'
+    New-Item $k -Force | Out-Null
+    Set-ItemProperty $k -Name '(default)' -Value "`"$sd`""
+    Set-ItemProperty $k -Name DelegateExecute -Value ''
+    # Doble clic en carpeta
+    $k = 'HKCU:\Software\Classes\Directory\shell\open\command'
+    New-Item $k -Force | Out-Null
+    Set-ItemProperty $k -Name '(default)' -Value "`"$sd`" `"%1`""
+    Set-ItemProperty $k -Name DelegateExecute -Value ''
+}
+
+# 7. Barrer de nuevo apps de Windows 11 que se hayan colado
+$remove = Get-Content "$Here\appx-remove.txt" -ErrorAction SilentlyContinue |
+    ForEach-Object { ($_ -split '#')[0].Trim() } | Where-Object { $_ }
+foreach ($p in $remove) {
+    Get-AppxPackage -AllUsers "$p*" | Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue
+}
+
+# 8. Autostart komorebi
+$kom = Find-Exe 'komorebic.exe'
+if ($kom) {
+    Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name komorebi -Value "`"$kom`" start --whkd"
+}
+
+schtasks /Delete /TN "zardOS\FirstLogon" /F | Out-Null
+Stop-Transcript | Out-Null

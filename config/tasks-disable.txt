@@ -1,0 +1,11 @@
+# Tareas programadas a eliminar del image (rutas relativas a \Windows\System32\Tasks).
+Microsoft\Windows\Application Experience
+Microsoft\Windows\Customer Experience Improvement Program
+Microsoft\Windows\Feedback
+Microsoft\Windows\Maps
+Microsoft\Windows\CloudExperienceHost
+Microsoft\Windows\DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector
+Microsoft\Windows\Windows Error Reporting
+Microsoft\Windows\Autochk\Proxy
+Microsoft\Windows\WindowsAI
+Microsoft\XblGameSave

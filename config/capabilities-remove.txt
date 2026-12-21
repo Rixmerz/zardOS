@@ -1,0 +1,15 @@
+# Windows Capabilities (FoD) a eliminar. Match por prefijo.
+App.StepsRecorder
+App.Support.QuickAssist
+Browser.InternetExplorer
+Hello.Face
+MathRecognizer
+Media.WindowsMediaPlayer
+Microsoft.Windows.WordPad
+Microsoft.Windows.PowerShell.ISE
+OneCoreUAP.OneSync
+Print.Fax.Scan
+Language.Handwriting
+Language.OCR
+Language.Speech
+Language.TextToSpeech

@@ -1,0 +1,35 @@
+# Servicios -> Start=4 (Disabled) en el hive SYSTEM offline.
+DiagTrack            # Telemetría (Connected User Experiences)
+dmwappushservice     # WAP push (telemetría)
+diagsvc
+DPS                  # Diagnostic Policy
+WdiServiceHost
+WdiSystemHost
+WerSvc               # Windows Error Reporting
+PcaSvc               # Program Compatibility Assistant
+SysMain              # Superfetch
+WSearch              # Indexador (usar Everything / fd)
+MapsBroker
+lfsvc                # Geolocalización
+RetailDemo
+Fax
+XblAuthManager
+XblGameSave
+XboxNetApiSvc
+XboxGipSvc
+WalletService
+PhoneSvc
+RemoteRegistry
+TrkWks               # Distributed Link Tracking
+WMPNetworkSvc
+wisvc                # Windows Insider
+icssvc               # Mobile hotspot
+SEMgrSvc             # Payments/NFC
+BDESVC               # BitLocker Drive Encryption
+OneSyncSvc
+MessagingService
+PimIndexMaintenanceSvc
+UnistoreSvc
+UserDataSvc
+CDPUserSvc
+AJRouter
