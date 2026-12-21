@@ -164,6 +164,22 @@ try {
     Copy-Item "$Root\shim\dist\zardos-shim.exe" $payload -Force
     Copy-Item "$ConfigDir\rust-apps.json", "$ConfigDir\appx-remove.txt", "$ConfigDir\system-binaries-remove.txt", "$ConfigDir\services-disable.txt" $payload -Force
 
+    # 3g. Wallpaper: the default theme reapplies img0.jpg on first logon, so a registry
+    # value alone is overwritten; replace Windows' own default images instead.
+    Log 'Aplicando wallpaper zardOS'
+    $wp = Join-Path $Root 'assets\wallpaper\zardos.jpg'
+    $wpDir = "$MountDir\Windows\Web\Wallpaper\zardOS"
+    New-Item -ItemType Directory -Force $wpDir | Out-Null
+    Copy-Item $wp $wpDir -Force
+    $defaults = @(Get-Item "$MountDir\Windows\Web\Wallpaper\Windows\img0.jpg" -ErrorAction SilentlyContinue) +
+                @(Get-ChildItem "$MountDir\Windows\Web\4K\Wallpaper\Windows" -Filter *.jpg -ErrorAction SilentlyContinue)
+    foreach ($f in $defaults) {
+        # Owned by TrustedInstaller in the image: SYSTEM may read but not write them.
+        takeown.exe /F $f.FullName | Out-Null
+        icacls.exe $f.FullName /grant '*S-1-5-32-544:F' /Q | Out-Null
+        Copy-Item $wp $f.FullName -Force
+    }
+
     Log 'Limpiando componentes (ResetBase)'
     & dism /Image:$MountDir /Cleanup-Image /StartComponentCleanup /ResetBase | Out-Null
 }

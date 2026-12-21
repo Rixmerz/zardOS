@@ -101,6 +101,12 @@ Windows Registry Editor Version 5.00
 "SystemUsesLightTheme"=dword:00000000
 "EnableTransparency"=dword:00000000
 
+; Wallpaper zardOS para usuarios nuevos (el build también reemplaza img0.jpg, que el tema reaplica)
+[HKEY_LOCAL_MACHINE\zNTUSER\Control Panel\Desktop]
+"Wallpaper"="C:\\Windows\\Web\\Wallpaper\\zardOS\\zardos.jpg"
+"WallpaperStyle"="10"
+"TileWallpaper"="0"
+
 ; Menú contextual clásico (Win10)
 [HKEY_LOCAL_MACHINE\zNTUSER\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32]
 @=""

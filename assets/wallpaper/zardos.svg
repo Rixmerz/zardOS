@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <!-- zardOS default wallpaper. Source for zardos.jpg: resvg zardos.svg zardos.png, then convert to JPEG. -->
+  <defs>
+    <radialGradient id="bg" cx="0.72" cy="0.38" r="0.95">
+      <stop offset="0" stop-color="#1b1f26"/>
+      <stop offset="0.55" stop-color="#0f1216"/>
+      <stop offset="1" stop-color="#07080a"/>
+    </radialGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e0703a"/>
+      <stop offset="1" stop-color="#b8461f"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="3840" height="2160" fill="url(#bg)"/>
+
+  <!-- Faint grid: structure without noise -->
+  <g stroke="#ffffff" stroke-opacity="0.025" stroke-width="2">
+    <path d="M0 540H3840M0 1080H3840M0 1620H3840M960 0V2160M1920 0V2160M2880 0V2160"/>
+  </g>
+
+  <!-- The Z: two quiet bars and one warm diagonal -->
+  <g transform="translate(2140 520)">
+    <rect x="0" y="0" width="1120" height="120" rx="6" fill="url(#fade)"/>
+    <rect x="0" y="1000" width="1120" height="120" rx="6" fill="url(#fade)" transform="rotate(180 560 1060)"/>
+    <polygon points="1000,120 1120,120 120,1000 0,1000" fill="url(#band)"/>
+  </g>
+
+  <!-- Wordmark, bottom left, small: the desktop is for icons, not branding -->
+  <text x="200" y="1960" font-family="Inter Display" font-weight="600" font-size="64" letter-spacing="2" fill="#e8e6e3" fill-opacity="0.82">zard<tspan fill="#e0703a">OS</tspan></text>
+</svg>
