@@ -27,6 +27,8 @@ param(
     [switch] $KeepEdge,
     [switch] $NoBypassRequirements,
     [switch] $DisableVBS,
+    [switch] $DeleteExplorer,
+    [string] $Shell,
     [ValidateSet('max','fast','recovery')] [string] $Compression = 'max'
 )
 
@@ -46,6 +48,9 @@ function Read-List($file) {
 # --- 0. Comprobaciones ------------------------------------------------------
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators')) {
     throw 'Ejecuta como Administrador.'
+}
+if ($DeleteExplorer -and -not $Shell) {
+    throw '-DeleteExplorer requiere -Shell "C:\ruta\a\shell.exe" (sin shell = pantalla negra tras el login).'
 }
 $oscdimg = @(
     "${env:ProgramFiles(x86)}\Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg\oscdimg.exe",
@@ -82,14 +87,18 @@ Remove-Item $src -Force
 Log 'Montando install.wim'
 Mount-WindowsImage -ImagePath $wim -Index 1 -Path $MountDir | Out-Null
 try {
-    # 3a. Appx
-    $patterns = Read-List 'appx-remove.txt'
-    Get-AppxProvisionedPackage -Path $MountDir | ForEach-Object {
-        $pkg = $_
-        if ($patterns | Where-Object { $pkg.DisplayName -like "$_*" }) {
-            Log "  - Appx $($pkg.DisplayName)"
-            Remove-AppxProvisionedPackage -Path $MountDir -PackageName $pkg.PackageName | Out-Null
-        }
+    # 3a. Appx + binarios de sistema (misma purga que usa ZardOS-Update tras actualizar)
+    Import-Module "$Root\postinstall\ZardOS.Purge.psm1" -Force
+    $exclude = if ($KeepEdge) { 'Edge' } else { $null }
+    Invoke-ZardPurge -Root $MountDir -ConfigDir $ConfigDir -Exclude $exclude
+
+    # WinRE fuera: sin "Reparación automática" (recuperación = arrancar desde el USB de zardOS)
+    Remove-ZOwned "$MountDir\Windows\System32\Recovery\Winre.wim"
+
+    if ($DeleteExplorer) {
+        Log "Shell reemplazado por: $Shell"
+        Remove-ZOwned "$MountDir\Windows\explorer.exe"
+        Remove-ZOwned "$MountDir\Windows\SysWOW64\explorer.exe"
     }
 
     # 3b. Capabilities
@@ -102,27 +111,9 @@ try {
         }
     }
 
-    # 3c. Edge + OneDrive (archivos)
-    function Remove-Owned($path) {
-        if (Test-Path $path) {
-            & takeown /f $path /r /d y | Out-Null
-            & icacls $path /grant "*S-1-5-32-544:F" /t /c /q | Out-Null
-            Remove-Item $path -Recurse -Force -ErrorAction SilentlyContinue
-            Log "  - $path"
-        }
-    }
-    if (-not $KeepEdge) {
-        Remove-Owned "$MountDir\Program Files (x86)\Microsoft\Edge"
-        Remove-Owned "$MountDir\Program Files (x86)\Microsoft\EdgeUpdate"
-        Remove-Owned "$MountDir\Program Files (x86)\Microsoft\EdgeCore"
-        # WebView2 se conserva: muchas apps lo necesitan.
-    }
-    Remove-Owned "$MountDir\Windows\System32\OneDriveSetup.exe"
-    Remove-Owned "$MountDir\Windows\SysWOW64\OneDriveSetup.exe"
-
     # 3d. Tareas programadas
     foreach ($t in Read-List 'tasks-disable.txt') {
-        Remove-Owned (Join-Path "$MountDir\Windows\System32\Tasks" $t)
+        Remove-ZOwned (Join-Path "$MountDir\Windows\System32\Tasks" $t)
     }
 
     # 3e. Registro offline
@@ -142,6 +133,9 @@ try {
             & reg import (Join-Path $ConfigDir $r) 2>$null
             if ($LASTEXITCODE -ne 0) { Write-Warning "reg import devolvió error en $r" }
         }
+        if ($DeleteExplorer) {
+            Set-ItemProperty 'HKLM:\zSOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' -Name Shell -Value $Shell
+        }
         # Quitar la entrada de OneDrive del perfil por defecto
         Remove-ItemProperty 'HKLM:\zNTUSER\Software\Microsoft\Windows\CurrentVersion\Run' -Name OneDriveSetup -ErrorAction SilentlyContinue
     } finally {
@@ -154,7 +148,7 @@ try {
     $payload = "$MountDir\Windows\Setup\Scripts"
     New-Item -ItemType Directory -Force $payload | Out-Null
     Copy-Item "$Root\postinstall\*" $payload -Recurse -Force
-    Copy-Item "$ConfigDir\rust-apps.json", "$ConfigDir\appx-remove.txt" $payload -Force
+    Copy-Item "$ConfigDir\rust-apps.json", "$ConfigDir\appx-remove.txt", "$ConfigDir\system-binaries-remove.txt", "$ConfigDir\services-disable.txt" $payload -Force
 
     Log 'Limpiando componentes (ResetBase)'
     & dism /Image:$MountDir /Cleanup-Image /StartComponentCleanup /ResetBase | Out-Null

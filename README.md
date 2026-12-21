@@ -10,6 +10,8 @@ y con las apps por defecto **reemplazadas por alternativas escritas en Rust**.
 | Build (offline) | `build/Build-ZardOS.ps1` | Monta la ISO oficial, elimina Appx/capabilities/Edge/OneDrive/tareas, deshabilita servicios, aplica `config/tweaks.reg`, salta TPM/SecureBoot y genera `out/zardOS.iso` |
 | Instalación | `autounattend/autounattend.xml` | Cuenta local (sin cuenta MS), sin cifrado automático, sin pantallas de privacidad |
 | Primer logon | `postinstall/Setup-ZardOS.ps1` | Instala las apps Rust y elimina/redirige las de Windows |
+| Actualizar | `postinstall/ZardOS-Update.ps1` | Parches filtrados + purga |
+| Medir | `tools-bench/Measure-ZardOS.ps1` | RAM, procesos, CPU en reposo, arranque y consumo, en JSON |
 
 ## Reemplazos (Windows 11 → Rust)
 
@@ -28,9 +30,31 @@ y con las apps por defecto **reemplazadas por alternativas escritas en Rust**.
 
 Lista editable en `config/rust-apps.json`.
 
-> **Por qué redirigir y no borrar `explorer.exe`/`taskmgr.exe`:** son archivos protegidos por
-> el component store; borrarlos rompe SFC, Windows Update y el escritorio (Explorer también es
-> la barra de tareas). La redirección IFEO deja todo funcional y el usuario solo ve la app Rust.
+**Los binarios de Windows se borran** (`config/system-binaries-remove.txt`): Taskmgr, notepad, calc,
+mspaint, SnippingTool, Edge, OneDrive, ejecutables de telemetría. La redirección (IFEO) queda como red de
+seguridad por si una actualización los restaura antes de la purga.
+
+`explorer.exe` es además el escritorio, la barra y el menú Inicio: solo se borra con
+`-DeleteExplorer -Shell "C:\ruta\shell.exe"`, porque sin otro shell el login acaba en pantalla negra.
+
+## Actualizaciones: `zardOS-Update`
+
+Windows Update automático está apagado. `zardOS-Update` (acceso directo en el escritorio):
+1. Pregunta a Windows Update qué hay disponible, sin instalar nada (`-ListOnly` solo lista).
+2. **Acepta** seguridad, acumulativos, Defender y drivers. **Oculta para siempre** feature updates,
+   previews, Edge, Copilot, Teams, OneDrive y Outlook.
+3. Instala y **vuelve a purgar**: borra otra vez los binarios y appx que el parche haya restaurado y
+   reaplica los servicios deshabilitados (después del reinicio, si el parche lo pide).
+
+Por qué no "aplicar solo una parte" del parche: un acumulativo es un único paquete CBS. Instalarlo a
+medias corrompe el almacén de componentes y todos los parches siguientes fallarían. Instalarlo entero y
+purgar después da el mismo resultado sin romper nada.
+
+## Sin reparación automática
+
+WinRE se elimina de la imagen (~500 MB) y se desactivan la reparación automática al arrancar, el
+"Preparando reparación automática" en bucle y el mantenimiento y diagnóstico programados.
+Menú de arranque clásico con F8. Recuperación: arrancar desde el USB de zardOS.
 
 ## Lo que se elimina
 
@@ -70,7 +94,6 @@ Opciones: `-DisableVBS`, `-KeepEdge`, `-NoBypassRequirements`, `-Compression rec
 
 - Se mantienen Microsoft Store y App Installer (winget los necesita). Para quitarlos, descomenta en `appx-remove.txt`
   y cambia la instalación de apps a `cargo`/scoop.
-- Windows Update y Defender siguen activos (seguridad). Los cumulativos pueden reinstalar algunas apps;
-  la tarea de primer logon vuelve a barrerlas.
+- Defender sigue activo. SFC (`sfc /scannow`) restauraría lo borrado: no lo ejecutes; usa zardOS-Update.
 - Prueba siempre primero en una VM (Hyper-V / VirtualBox / QEMU).
 - No se redistribuyen binarios de Microsoft: el script trabaja sobre tu propia ISO.

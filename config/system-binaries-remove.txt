@@ -1,0 +1,20 @@
+# Binarios de Windows que se BORRAN (rutas relativas a la raíz del sistema).
+# Se borran en el build (offline) y otra vez tras cada actualización (zardOS-Update).
+Windows\System32\Taskmgr.exe            # -> bottom
+Windows\System32\notepad.exe            # -> Zed
+Windows\SysWOW64\notepad.exe
+Windows\notepad.exe
+Windows\System32\calc.exe               # -> Kalker
+Windows\SysWOW64\calc.exe
+Windows\System32\mspaint.exe
+Windows\System32\SnippingTool.exe
+Windows\System32\OneDriveSetup.exe
+Windows\SysWOW64\OneDriveSetup.exe
+Windows\System32\GameBarPresenceWriter.exe
+Windows\System32\CompatTelRunner.exe    # telemetría
+Windows\System32\DeviceCensus.exe       # telemetría
+Windows\System32\wsqmcons.exe           # CEIP
+Windows\System32\smartscreen.exe
+Program Files (x86)\Microsoft\Edge
+Program Files (x86)\Microsoft\EdgeUpdate
+Program Files (x86)\Microsoft\EdgeCore

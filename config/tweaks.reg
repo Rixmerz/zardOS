@@ -111,3 +111,19 @@ Windows Registry Editor Version 5.00
 ; ---------- Reserved Storage (7 GB) off ----------
 [HKEY_LOCAL_MACHINE\zSOFTWARE\Microsoft\Windows\CurrentVersion\ReserveManager]
 "ShippedWithReserves"=dword:00000000
+
+; ---------- Windows Update: sin instalación automática (lo gestiona ZardOS-Update) ----------
+[HKEY_LOCAL_MACHINE\zSOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU]
+"NoAutoUpdate"=dword:00000001
+[HKEY_LOCAL_MACHINE\zSOFTWARE\Policies\Microsoft\Windows\WindowsUpdate]
+"ExcludeWUDriversInQualityUpdate"=dword:00000000
+"DisableOSUpgrade"=dword:00000001
+"ProductVersion"="Windows 11"
+"TargetReleaseVersion"=dword:00000001
+"TargetReleaseVersionInfo"="24H2"
+
+; ---------- Sin mantenimiento automático (diagnósticos/"reparaciones" en reposo) ----------
+[HKEY_LOCAL_MACHINE\zSOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance]
+"MaintenanceDisabled"=dword:00000001
+[HKEY_LOCAL_MACHINE\zSOFTWARE\Policies\Microsoft\Windows\ScheduledDiagnostics]
+"EnabledExecution"=dword:00000000
