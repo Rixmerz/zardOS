@@ -213,7 +213,9 @@ if (-not $NoBypassRequirements) {
 Copy-Item "$Root\autounattend\autounattend.xml" "$IsoDir\autounattend.xml" -Force
 
 # --- 6. ISO -----------------------------------------------------------------
-New-Item -ItemType Directory -Force (Split-Path $OutputIso) | Out-Null
+# A drive root (D:\zardOS.iso -> D:\) already exists and New-Item rejects it.
+$outDir = Split-Path $OutputIso
+if (-not (Test-Path -LiteralPath $outDir)) { New-Item -ItemType Directory -Force $outDir | Out-Null }
 Log "Generando $OutputIso"
 & $oscdimg -m -o -u2 -udfver102 `
     "-bootdata:2#p0,e,b$IsoDir\boot\etfsboot.com#pEF,e,b$IsoDir\efi\microsoft\boot\efisys.bin" `
