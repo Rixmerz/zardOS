@@ -19,6 +19,13 @@ $r = [ordered]@{
   disk_used_gb     = [math]::Round((Get-PSDrive C).Used / 1GB, 1)
   boot_seconds     = (Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Diagnostics-Performance/Operational';Id=100} -MaxEvents 1 -ErrorAction SilentlyContinue |
                       ForEach-Object { [math]::Round([int](([xml]$_.ToXml()).Event.EventData.Data | Where-Object Name -eq 'BootTime').'#text' / 1000, 1) })
+  # zardOS turns off the Diagnostics-Performance log, so event 100 is missing there; fall back to
+  # kernel start (Kernel-General 12) -> first user logon (Winlogon 7001) of the current boot.
+  boot_logon_seconds = (Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-Kernel-General';Id=12} -MaxEvents 1 -ErrorAction SilentlyContinue |
+                      ForEach-Object { $k = $_.TimeCreated
+                        $l = Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-Winlogon';Id=7001;StartTime=$k} -ErrorAction SilentlyContinue |
+                             Sort-Object TimeCreated | Select-Object -First 1
+                        if ($l) { [math]::Round(($l.TimeCreated - $k).TotalSeconds, 1) } })
   discharge_mw     = if ($batt) { $batt[0].DischargeRate } else { $null }
   power_plan       = (powercfg /getactivescheme) -replace '.*\((.*)\).*','$1'
 }
