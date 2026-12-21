@@ -62,7 +62,16 @@ if (-not $oscdimg) { throw 'No se encontró oscdimg.exe. Instala Windows ADK (De
 
 # --- 1. Copiar ISO ----------------------------------------------------------
 Log "Preparando $WorkDir"
-if (Test-Path $WorkDir) { Remove-Item $WorkDir -Recurse -Force }
+if (Test-Path $WorkDir) {
+    # An interrupted build leaves the image mounted, or its files owned by
+    # TrustedInstaller, which even SYSTEM cannot delete: discard and take ownership first.
+    Get-WindowsImage -Mounted | Where-Object { $_.Path -like "$WorkDir*" } |
+        ForEach-Object { Dismount-WindowsImage -Path $_.Path -Discard | Out-Null }
+    dism.exe /Cleanup-Mountpoints | Out-Null
+    takeown.exe /F $WorkDir /R /D Y /SKIPSL | Out-Null
+    icacls.exe $WorkDir /grant '*S-1-5-32-544:F' /T /C /Q | Out-Null
+    Remove-Item $WorkDir -Recurse -Force
+}
 New-Item -ItemType Directory -Path $IsoDir, $MountDir | Out-Null
 
 $img = Mount-DiskImage -ImagePath (Resolve-Path $SourceIso) -PassThru
