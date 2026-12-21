@@ -6,6 +6,8 @@ schtasks /Create /TN "zardOS\FirstLogon" /SC ONLOGON /RL HIGHEST /F ^
 
 rem --- Sin reparación automática: ni WinRE ni bucles de "Preparando reparación automática" ---
 reagentc /disable
+rem Setup needs Winre.wim in the image; once WinRE is disabled it is only dead weight.
+del /f /q "%WINDIR%\System32\Recovery\Winre.wim"
 bcdedit /set {default} recoveryenabled No
 bcdedit /set {default} bootstatuspolicy IgnoreAllFailures
 bcdedit /set {default} bootmenupolicy Legacy

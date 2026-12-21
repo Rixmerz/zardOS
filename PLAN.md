@@ -73,7 +73,7 @@ Salida esperada: `out\zardOS.iso`.
 .\tools-bench\Test-ZardOSImage.ps1 -Iso .\out\zardOS.iso -SourceIso C:\iso\win11.iso -Report .\results\image-report.json
 ```
 Compara la ISO original con la de zardOS (tamaño instalado, Appx, capabilities) y falla (exit 1) si queda
-algún binario o Appx de las listas, algún servicio sin `Start=4`, WinRE, falta `PreventDeviceEncryption`,
+algún binario o Appx de las listas, algún servicio sin `Start=4`, falta `Winre.wim` (Setup lo necesita; se borra tras instalar), falta `PreventDeviceEncryption`,
 falta el payload (`Setup-ZardOS.ps1`, `SetupComplete.cmd`, `zardos-shim.exe`) o `autounattend.xml`, o si la
 imagen no es más pequeña. Escrito sin haberlo ejecutado nunca: corrige lo que falle y haz commit.
 

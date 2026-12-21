@@ -103,8 +103,8 @@ try {
     $exclude = if ($KeepEdge) { 'Edge' } else { $null }
     Invoke-ZardPurge -Root $MountDir -ConfigDir $ConfigDir -Exclude $exclude
 
-    # WinRE fuera: sin "Reparación automática" (recuperación = arrancar desde el USB de zardOS)
-    Remove-ZOwned "$MountDir\Windows\System32\Recovery\Winre.wim"
+    # Winre.wim stays in the image: Windows 11 24H2+ Setup extracts it to build SafeOS and fails
+    # with 0x80070003 without it. SetupComplete.cmd disables WinRE and deletes it after install.
 
     if ($DeleteExplorer) {
         Log "Shell reemplazado por: $Shell"
