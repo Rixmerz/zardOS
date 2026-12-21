@@ -92,7 +92,7 @@ Checklist funcional (anota el resultado en `results/RESULTS.md`):
 - [ ] El escritorio carga (Explorer) y el menú Inicio abre.
 - [ ] Ctrl+Shift+Esc → **bottom** (en WezTerm).
 - [ ] `notepad` → Zed; doble clic en un `.txt` → Zed; en un `.png` → Oculante.
-- [ ] Win+E y doble clic en una carpeta → Spacedrive.
+- [ ] Win+E y doble clic en una carpeta → Arke.
 - [ ] `calc` → Kalker.
 - [ ] Están instalados yazi, nu, rg, fd, eza, bat, dust, procs, zoxide, starship y ouch (`where.exe ...`).
 - [ ] komorebi arranca solo en el login.
@@ -108,10 +108,12 @@ Checklist funcional (anota el resultado en `results/RESULTS.md`):
   Comprueba que `notepad x.txt` abre x.txt en Zed y que Ctrl+Shift+Esc abre bottom.
 - **Borrar `Taskmgr.exe`**: se espera que IFEO siga redirigiendo aunque el archivo no exista.
   Compruébalo; si no funciona, Ctrl+Shift+Esc necesita una tecla rápida en whkd.
-- **IDs de winget**: algunos (`woelper.Oculante`, `Clement.bottom`, `spacedrive.Spacedrive`, `sxyazi.yazi`)
+- **IDs de winget**: algunos (`woelper.Oculante`, `Clement.bottom`, `sxyazi.yazi`)
   pueden haber cambiado. Comprueba con `winget search` y corrige `config/rust-apps.json`.
-- **Spacedrive** no acepta `"%1"` como ruta de carpeta en todas sus versiones. Si no la abre,
-  usa **yazi** dentro de WezTerm como gestor por defecto para carpetas y deja Spacedrive como app.
+- **Arke** no está en winget: se baja `arke.exe` del último release de GitHub y se verifica con su `.sha256`.
+  Si no abre la carpeta pasada como `"%1"` o Win+E sigue en Explorer (Windows lo envía directo desde fines
+  de 2026), activa en Arke "Open folders in Arke" y "Win+E ... open Arke too"; si nada sirve,
+  usa **yazi** dentro de WezTerm como gestor por defecto para carpetas.
 - **Microsoft Store/App Installer**: si winget no aparece, instala App Installer desde
   https://github.com/microsoft/winget-cli/releases.
 

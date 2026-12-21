@@ -17,7 +17,7 @@ y con las apps por defecto **reemplazadas por alternativas escritas en Rust**.
 
 | Windows 11 | Rust | Cómo se reemplaza |
 |---|---|---|
-| Explorador de archivos | **Spacedrive** (GUI) / **yazi** (TUI) | Win+E y abrir carpeta → Spacedrive |
+| Explorador de archivos | **Arke** (GUI, Rust + GPUI) / **yazi** (TUI) | Win+E y abrir carpeta → Arke |
 | Administrador de tareas | **bottom** (`btm`) | `Taskmgr.exe` redirigido (IFEO) → Ctrl+Shift+Esc abre bottom |
 | Bloc de notas | **Zed** | Appx eliminada + `notepad.exe` redirigido + asociaciones |
 | Fotos | **Oculante** | Appx eliminada + asociaciones de imagen |
@@ -77,7 +77,7 @@ Menú de arranque clásico con F8. Recuperación: arrancar desde el USB de zardO
 - **Respuesta:** prioridad al programa en primer plano, menú sin retardo, inicio sin espera, efectos visuales mínimos.
 - **Disco:** NTFS sin marca de último acceso ni nombres 8.3, sin hiberfil.sys ni almacenamiento reservado.
 - **Opcional `-DisableVBS`:** apaga VBS/Memory Integrity (+5-15% CPU/juegos, menos protección).
-- **Apps Rust:** nativas, sin Electron (Spacedrive usa Tauri + WebView2), arrancan en milisegundos y usan poca RAM.
+- **Apps Rust:** nativas, sin Electron ni WebView (Arke usa GPUI, el motor de Zed), arrancan en milisegundos y usan poca RAM.
 
 ## Plan de pruebas
 

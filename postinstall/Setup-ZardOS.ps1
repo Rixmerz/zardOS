@@ -33,6 +33,24 @@ foreach ($a in $cfg.apps) {
         winget install -e --id $a.winget --silent --accept-source-agreements --accept-package-agreements
     } elseif ($a.cargo) {
         cargo install --locked $a.cargo
+    } elseif ($a.github) {
+        # Portable exe from the latest GitHub release, checked against the release's .sha256.
+        # Per-user folder so the app can update itself without admin rights.
+        $dir = "$env:LOCALAPPDATA\Programs\$($a.name)"
+        New-Item -ItemType Directory -Force $dir | Out-Null
+        $base = "https://github.com/$($a.github)/releases/latest/download/$($a.asset)"
+        $dest = Join-Path $dir $a.exe
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            Invoke-WebRequest $base -OutFile "$dest.download" -UseBasicParsing
+            $want = ((Invoke-WebRequest "$base.sha256" -UseBasicParsing).Content -split '\s+')[0].Trim()
+            $got  = (Get-FileHash "$dest.download" -Algorithm SHA256).Hash
+            if ($got -ne $want) { throw "SHA-256 mismatch: got $got, release says $want" }
+            Move-Item "$dest.download" $dest -Force
+        } catch {
+            Write-Warning "No se pudo instalar $($a.name): $_"
+            Remove-Item "$dest.download" -ErrorAction SilentlyContinue
+        }
     }
 }
 $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User') + ";$env:USERPROFILE\.cargo\bin"
@@ -68,8 +86,8 @@ foreach ($a in $cfg.apps | Where-Object assoc) {
     foreach ($ext in $a.assoc) { cmd /c "assoc $ext=$progId" | Out-Null }
 }
 
-# 6. Gestor de archivos: Win+E y "abrir carpeta" -> Spacedrive
-$sd = Find-Exe 'Spacedrive.exe'
+# 6. Gestor de archivos: Win+E y "abrir carpeta" -> Arke
+$sd = Find-Exe 'arke.exe'
 if ($sd) {
     # Win+E
     $k = 'HKCU:\Software\Classes\CLSID\{52205fd8-5dfb-447d-801a-d0b52f2e83e1}\shell\opennewwindow\command'

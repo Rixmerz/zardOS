@@ -1,7 +1,7 @@
 {
-  "_comment": "Apps en Rust que REEMPLAZAN a las de Windows 11. 'replaces' = lo que se elimina/redirige. 'winget' id o 'cargo' crate como fuente.",
+  "_comment": "Apps en Rust que REEMPLAZAN a las de Windows 11. 'replaces' = lo que se elimina/redirige. 'winget' id, 'cargo' crate o 'github' repo (+ 'asset', portable con su .sha256) como fuente.",
   "apps": [
-    { "name": "Spacedrive",  "role": "Gestor de archivos (GUI)", "replaces": "Explorer (ventanas de carpetas)", "winget": "spacedrive.Spacedrive" },
+    { "name": "Arke",        "role": "Gestor de archivos (GUI)", "replaces": "Explorer (ventanas de carpetas)", "github": "Koimsurai/Arke", "asset": "arke.exe", "exe": "arke.exe" },
     { "name": "yazi",        "role": "Gestor de archivos (TUI)", "replaces": "-",                  "winget": "sxyazi.yazi" },
     { "name": "bottom",      "role": "Administrador de tareas",  "replaces": "Taskmgr.exe",        "winget": "Clement.bottom", "redirect": "Taskmgr.exe", "exe": "btm.exe", "terminal": true },
     { "name": "WezTerm",     "role": "Terminal",                 "replaces": "Windows Terminal / conhost", "winget": "wez.wezterm" },
