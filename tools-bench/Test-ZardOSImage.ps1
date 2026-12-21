@@ -19,6 +19,9 @@ $ErrorActionPreference = 'Stop'
 $Root = Resolve-Path "$PSScriptRoot\.."
 $Cfg  = Join-Path $Root 'config'
 Import-Module "$Root\postinstall\ZardOS.Purge.psm1" -Force
+# Resolve and create the report folder before the long WIM inspection, so a bad path fails in seconds.
+$Report = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Report)
+New-Item -ItemType Directory -Force (Split-Path -Parent $Report) | Out-Null
 
 function Inspect([string]$isoPath, [string]$tag, [switch]$Deep) {
     $isoPath = (Resolve-Path $isoPath).Path
@@ -71,7 +74,6 @@ $res = [ordered]@{
     original = Inspect $SourceIso 'stock'
     zardos   = Inspect $Iso 'zardos' -Deep
 }
-New-Item -ItemType Directory -Force (Split-Path -Parent (Join-Path (Get-Location) $Report)) | Out-Null
 $res | ConvertTo-Json -Depth 5 | Tee-Object -FilePath $Report
 
 $z = $res.zardos; $o = $res.original
