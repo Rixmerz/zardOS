@@ -41,7 +41,7 @@ foreach ($a in $cfg.apps) {
         New-Item -ItemType Directory -Force $dir | Out-Null
         $base = if ($a.version) { "https://github.com/$($a.github)/releases/download/$($a.version)/$($a.asset)" }
                 else { "https://github.com/$($a.github)/releases/latest/download/$($a.asset)" }
-        $dest = Join-Path $dir $a.exe
+        $dest = Join-Path $dir $(if ($a.exe) { $a.exe } else { $a.asset })
         try {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
             # -ErrorAction Stop: with 'Continue' a failed download is not caught, and an empty
@@ -55,7 +55,9 @@ foreach ($a in $cfg.apps) {
                 # Verified installer: run it silently, then drop it.
                 $setup = Join-Path $dir $a.asset
                 Move-Item "$dest.download" $setup -Force
-                $p = Start-Process $setup -ArgumentList $a.installer -Wait -PassThru
+                $p = if ($setup -like '*.msi') {
+                    Start-Process msiexec.exe -ArgumentList (@('/i', "`"$setup`"") + $a.installer) -Wait -PassThru
+                } else { Start-Process $setup -ArgumentList $a.installer -Wait -PassThru }
                 if ($p.ExitCode -ne 0) { Write-Warning "$($a.name): el instalador salió con $($p.ExitCode)" }
                 Remove-Item $setup -ErrorAction SilentlyContinue
             } else {

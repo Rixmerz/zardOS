@@ -24,7 +24,7 @@
 
 | VM | Uso | Specs |
 |---|---|---|
-| `zbuild` | Construir la ISO (Windows 11 o 10 normal) | 4 vCPU, 8 GB RAM, disco de 120 GB, red |
+| `zbuild` | Construir la ISO (**solo Windows 11**: Windows 10 está fuera de soporte) | 4 vCPU, 8 GB RAM, disco de 120 GB, red |
 | `zstock` | Windows 11 de stock (referencia) | **idénticas a `ztest`** |
 | `ztest` | Instalar zardOS | 4 vCPU, 4 GB RAM, disco de 64 GB, UEFI, TPM virtual opcional |
 
@@ -55,7 +55,9 @@ Puntos de fallo conocidos (revísalos primero si algo falla):
   `dism /Export-Image /SourceImageFile:install.esd /SourceIndex:N /DestinationImageFile:install.wim /Compress:max`.
 - **`reg load` / `reg unload` ocupado**: algún handle sigue abierto. El script hace `[GC]::Collect()`;
   si persiste, cierra regedit o el Explorer que esté mirando el hive y reintenta `reg unload`.
-- **`reg import` con error**: valida `config/tweaks.reg` y `config/performance.reg`. Revisa la línea
+- **`reg import` con error**: valida `config/tweaks.reg` y `config/performance.reg`. Un valor que el
+  driver `UCPD` protege (`TaskbarDa`, asociaciones `UserChoice`) no puede ir en un `.reg`: el build
+  falla. Usa la política equivalente. Revisa la línea
   de `UserPreferencesMask` (binario) y las claves con espacios.
 - **`takeown`/`icacls` sobre la imagen montada**: si quedan archivos sin borrar, el log lo avisa
   ("No se pudo borrar"). Puede hacer falta `/a` o el SID de TrustedInstaller.

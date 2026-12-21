@@ -25,6 +25,7 @@ y con las apps por defecto **reemplazadas por alternativas escritas en Rust**.
 | Windows Terminal | **Alacritty** + **Nushell** | Appx eliminada |
 | Snap Layouts | **komorebi** + **whkd** | autostart |
 | Windows Search | **fd** + **ripgrep** | servicio `WSearch` deshabilitado |
+| Word / Excel / PowerPoint | **WordCraft** / **GridCraft** / **DeckCraft** (ArtCraft, Rust) | Preinstaladas + asociaciones de .docx, .xlsx, .pptx… ArtCraft Launcher incluido para actualizarlas. **Alfa (0.2x)** |
 | Extractor ZIP | **HatchZip** (GUI) / **ouch** (CLI) | Asociaciones de .zip, .7z, .rar… |
 | CLI | eza, bat, dust, procs, zoxide, starship | — |
 
@@ -86,7 +87,7 @@ Ver [`PLAN.md`](PLAN.md): build, instalación, medición y criterios de éxito, 
 
 ## Uso
 
-Requisitos: Windows 10/11, PowerShell como Administrador, [Windows ADK](https://learn.microsoft.com/windows-hardware/get-started/adk-install) (Deployment Tools → `oscdimg.exe`) y una ISO oficial de Windows 11.
+Requisitos: Windows 11 (solo se soporta Windows 11: Windows 10 ya no recibe parches de seguridad), PowerShell como Administrador, [Windows ADK](https://learn.microsoft.com/windows-hardware/get-started/adk-install) (Deployment Tools → `oscdimg.exe`) y una ISO oficial de Windows 11.
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass

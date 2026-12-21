@@ -12,7 +12,7 @@
     5. Inyecta autounattend.xml + scripts de post-instalación (apps en Rust).
     6. Genera la ISO con oscdimg (Windows ADK).
 
-    Requiere: Windows 10/11, PowerShell 5.1+ como Administrador, Windows ADK
+    Requiere: Windows 11 (unico host soportado), PowerShell 5.1+ como Administrador, Windows ADK
     (Deployment Tools) para oscdimg.exe.
 
 .EXAMPLE
@@ -52,6 +52,8 @@ if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdenti
 if ($DeleteExplorer -and -not $Shell) {
     throw '-DeleteExplorer requiere -Shell "C:\ruta\a\shell.exe" (sin shell = pantalla negra tras el login).'
 }
+# Windows 11 only: Windows 10 is out of support. Build 22000 is the first Windows 11 release.
+if ([Environment]::OSVersion.Version.Build -lt 22000) { throw 'zardOS se construye solo en Windows 11 (build 22000+).' }
 $oscdimg = @(
     "${env:ProgramFiles(x86)}\Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg\oscdimg.exe",
     (Join-Path $Root 'tools\oscdimg.exe')
@@ -130,8 +132,10 @@ try {
         $regs = @('tweaks.reg', 'performance.reg')
         if ($DisableVBS) { $regs += 'performance-vbs-off.reg' }
         foreach ($r in $regs) {
-            & reg import (Join-Path $ConfigDir $r) 2>$null
-            if ($LASTEXITCODE -ne 0) { Write-Warning "reg import devolvió error en $r" }
+            # Through cmd: with ErrorActionPreference Stop, PowerShell 5.1 turns reg.exe stderr
+            # into a terminating error that hides which file failed.
+            $out = cmd /c "reg import `"$(Join-Path $ConfigDir $r)`" 2>&1"
+            if ($LASTEXITCODE -ne 0) { throw "reg import failed in ${r}: $out" }
         }
         if ($DeleteExplorer) {
             Set-ItemProperty 'HKLM:\zSOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' -Name Shell -Value $Shell
