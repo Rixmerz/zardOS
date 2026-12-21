@@ -79,6 +79,10 @@ Menú de arranque clásico con F8. Recuperación: arrancar desde el USB de zardO
 - **Opcional `-DisableVBS`:** apaga VBS/Memory Integrity (+5-15% CPU/juegos, menos protección).
 - **Apps Rust:** nativas, sin Electron (Spacedrive usa Tauri + WebView2), arrancan en milisegundos y usan poca RAM.
 
+## Plan de pruebas
+
+Ver [`PLAN.md`](PLAN.md): build, instalación, medición y criterios de éxito, para ejecutar con una VM Windows.
+
 ## Uso
 
 Requisitos: Windows 10/11, PowerShell como Administrador, [Windows ADK](https://learn.microsoft.com/windows-hardware/get-started/adk-install) (Deployment Tools → `oscdimg.exe`) y una ISO oficial de Windows 11.

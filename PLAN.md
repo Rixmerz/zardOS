@@ -1,0 +1,209 @@
+# zardOS: plan de ejecución para la sesión de Claude con VM Windows
+
+> Para la sesión de Claude Code que corre en el computador del usuario, con acceso a una VM Windows.
+> Objetivo: **un Windows 11 potente y de bajo consumo**, demostrado con mediciones contra un Windows 11 de stock.
+> Este repo tiene todo el código; **nada se ha ejecutado todavía en Windows** (solo análisis sintáctico de
+> los scripts y una prueba de la purga sobre carpetas falsas en Linux). Espera errores en la primera vuelta.
+
+---
+
+## 0. Reglas para la sesión
+
+1. **Nunca toques el Windows anfitrión.** Todo el build, la instalación y las pruebas van dentro de VMs.
+2. Antes de cada fase destructiva (instalar, borrar binarios), **toma un snapshot** de la VM.
+3. Cada fallo: arregla el script en el repo, haz commit con un mensaje que explique la causa y repite la fase.
+   No parchees a mano dentro de la VM sin llevar el cambio al repo.
+4. Registra todas las mediciones en `results/` (JSON + resumen en `results/RESULTS.md`).
+5. El objetivo solo se da por cumplido con números (sección 6), no con "parece más rápido".
+
+---
+
+## 1. Entorno
+
+### 1.1 Máquinas virtuales (Hyper-V recomendado; VirtualBox/VMware/QEMU+KVM también valen)
+
+| VM | Uso | Specs |
+|---|---|---|
+| `zbuild` | Construir la ISO (Windows 11 o 10 normal) | 4 vCPU, 8 GB RAM, disco de 120 GB, red |
+| `zstock` | Windows 11 de stock (referencia) | **idénticas a `ztest`** |
+| `ztest` | Instalar zardOS | 4 vCPU, 4 GB RAM, disco de 64 GB, UEFI, TPM virtual opcional |
+
+`zstock` y `ztest` deben tener **exactamente** la misma CPU, RAM, disco y red, o la comparación no vale.
+
+### 1.2 En `zbuild`
+- Windows ADK → solo **Deployment Tools** (aporta `oscdimg.exe`).
+  O bien: `winget install Microsoft.WindowsADK` y luego marcar Deployment Tools.
+- Git, y PowerShell 7 opcional (los scripts apuntan a PowerShell 5.1, que viene de serie).
+- ISO oficial de Windows 11 (24H2 o posterior, x64, multiedición) desde
+  https://www.microsoft.com/software-download/windows11 → `C:\iso\win11.iso`.
+- `git clone` del repo y checkout de la rama `claude/affectionate-gates-r6kaf3`.
+
+---
+
+## 2. Fase A: primer build
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+cd zardOS
+.\build\Build-ZardOS.ps1 -SourceIso C:\iso\win11.iso -Edition "Windows 11 Pro" -WorkDir D:\zw
+```
+
+Puntos de fallo conocidos (revísalos primero si algo falla):
+- **`Edition` no encontrada**: la ISO puede estar en otro idioma ("Windows 11 Pro" vs "Windows 11 Pro N"
+  o nombres localizados). El script lista los índices: usa el nombre exacto.
+- **`install.esd`**: `Export-WindowsImage` desde ESD funciona, pero tarda. Si falla, convierte primero con
+  `dism /Export-Image /SourceImageFile:install.esd /SourceIndex:N /DestinationImageFile:install.wim /Compress:max`.
+- **`reg load` / `reg unload` ocupado**: algún handle sigue abierto. El script hace `[GC]::Collect()`;
+  si persiste, cierra regedit o el Explorer que esté mirando el hive y reintenta `reg unload`.
+- **`reg import` con error**: valida `config/tweaks.reg` y `config/performance.reg`. Revisa la línea
+  de `UserPreferencesMask` (binario) y las claves con espacios.
+- **`takeown`/`icacls` sobre la imagen montada**: si quedan archivos sin borrar, el log lo avisa
+  ("No se pudo borrar"). Puede hacer falta `/a` o el SID de TrustedInstaller.
+- **`Remove-WindowsCapability`** puede fallar con algunas capabilities en uso; es un aviso, no un error fatal.
+- **`dism /Cleanup-Image /ResetBase`** tarda de 10 a 30 min. Es normal.
+- **Imagen montada que queda colgada** tras un fallo: `dism /Cleanup-Wim` y `dism /Unmount-Image /MountDir:D:\zw\mount /Discard`.
+
+Salida esperada: `out\zardOS.iso`.
+
+### 2.1 Verificación offline de la ISO (crear este script: aún no existe)
+
+Crea `tools-bench/Test-ZardOSImage.ps1`, que monte en solo lectura el `install.wim` de la ISO original
+y el de zardOS y genere un `results/image-report.json` con:
+- tamaño de la ISO y tamaño instalado (`Get-WindowsImage ... ImageSize`);
+- número de Appx provisionadas y de capabilities instaladas;
+- **binarios de `config/system-binaries-remove.txt` que sigan presentes** (debe ser 0);
+- **Appx de `config/appx-remove.txt` que sigan presentes** (debe ser 0);
+- servicios de `config/services-disable.txt` con `Start != 4` (cargando el hive SYSTEM; debe ser 0);
+- `Winre.wim` presente (debe ser `false`);
+- `PreventDeviceEncryption` = 1;
+- payload presente en `Windows\Setup\Scripts`.
+
+Que termine con exit 1 si falla cualquier condición. Haz commit del script.
+
+---
+
+## 3. Fase B: instalar y primer arranque
+
+1. Snapshot `ztest-clean` (VM vacía).
+2. Arranca `ztest` desde `zardOS.iso`. Debe:
+   - no pedir cuenta Microsoft ni red obligatoria;
+   - no mostrar las pantallas de privacidad;
+   - crear una cuenta local.
+3. Tras el primer login, `SetupComplete.cmd` deja programada `zardOS\FirstLogon`, que ejecuta
+   `Setup-ZardOS.ps1`. Log: `C:\ProgramData\zardOS\setup.log`.
+4. Snapshot `ztest-installed`.
+
+Checklist funcional (anota el resultado en `results/RESULTS.md`):
+- [ ] El escritorio carga (Explorer) y el menú Inicio abre.
+- [ ] Ctrl+Shift+Esc → **bottom** (en WezTerm).
+- [ ] `notepad` → Zed; doble clic en un `.txt` → Zed; en un `.png` → Oculante.
+- [ ] Win+E y doble clic en una carpeta → Spacedrive.
+- [ ] `calc` → Kalker.
+- [ ] Están instalados yazi, nu, rg, fd, eza, bat, dust, procs, zoxide, starship y ouch (`where.exe ...`).
+- [ ] komorebi arranca solo en el login.
+- [ ] No existen Edge, OneDrive, Teams, Copilot, Xbox, Clipchamp ni Outlook.
+- [ ] `manage-bde -status` → sin cifrar; `reagentc /info` → deshabilitado.
+- [ ] `powercfg /getactivescheme` → "zardOS Eficiente".
+- [ ] Red, audio, USB y redimensionado de pantalla funcionan.
+- [ ] El Visor de eventos no muestra errores críticos repetitivos (Sistema/Aplicación).
+
+**Riesgos conocidos:**
+- **Borrar `Taskmgr.exe`**: el IFEO de `Taskmgr.exe` sigue redirigiendo aunque el archivo no exista
+  (Windows lanza el "debugger" igualmente). Compruébalo; si no funciona, la redirección para
+  Ctrl+Shift+Esc necesita una tecla rápida en whkd.
+- **IFEO sobre `notepad.exe` con Zed**: Zed recibe como primer argumento la ruta de notepad. Si abre
+  un archivo basura, crea un pequeño lanzador que descarte el primer argumento.
+- **IDs de winget**: algunos (`woelper.Oculante`, `Clement.bottom`, `spacedrive.Spacedrive`, `sxyazi.yazi`)
+  pueden haber cambiado. Comprueba con `winget search` y corrige `config/rust-apps.json`.
+- **Spacedrive** no acepta `"%1"` como ruta de carpeta en todas sus versiones. Si no la abre,
+  usa **yazi** dentro de WezTerm como gestor por defecto para carpetas y deja Spacedrive como app.
+- **Microsoft Store/App Installer**: si winget no aparece, instala App Installer desde
+  https://github.com/microsoft/winget-cli/releases.
+
+---
+
+## 4. Fase C: medición (la prueba del objetivo)
+
+Protocolo, **idéntico en `zstock` y `ztest`**:
+1. Instalación limpia y todas las actualizaciones aplicadas (en zardOS, con `zardOS-Update`).
+2. Reinicia, inicia sesión y **espera 10 minutos sin tocar nada**.
+3. `.\tools-bench\Measure-ZardOS.ps1 -Seconds 120 -Out results\<vm>-run<N>.json`
+4. Repite 3 veces (con un reinicio entre cada una) y usa la mediana.
+5. Medidas extra:
+   - **Arranque**: `boot_seconds` del script (evento 100 de Diagnostics-Performance).
+   - **Consumo**: en una VM `discharge_mw` no existe. Usa como sustituto el tiempo de CPU en reposo e
+     `interrupts_sec`. Si hay portátil físico disponible, repite en él con
+     `powercfg /batteryreport` y `powercfg /energy /duration 60`.
+   - **Rendimiento bajo carga** (que "bajo consumo" no signifique "lento"):
+     - compilar algo grande: `cargo build --release` de ripgrep con `Measure-Command`;
+     - 7-Zip benchmark: `7z b` (MIPS);
+     - con `Set-PowerPlan.ps1` (eficiente) y con `Set-PowerPlan.ps1 -Max`.
+6. `results/RESULTS.md`: tabla stock vs zardOS con la mediana de cada métrica.
+
+---
+
+## 5. Fase D: actualizaciones y robustez
+
+1. Snapshot. Ejecuta `zardOS-Update.ps1 -ListOnly` y revisa qué acepta y qué oculta (¿el filtro de
+   categorías está bien? Los nombres de categoría de WU varían según el idioma: si la VM está en
+   español, `$Allow` necesita también "Actualizaciones de seguridad", etc.).
+2. Ejecuta `zardOS-Update.ps1`, reinicia y comprueba que la tarea `zardOS\PostUpdatePurge` corrió y que
+   los binarios de `system-binaries-remove.txt` vuelven a no existir.
+3. `dism /Online /Cleanup-Image /ScanHealth`: anota si el almacén de componentes queda marcado como
+   reparable (esperable por los borrados) y si eso bloquea el siguiente acumulativo.
+4. Prueba un fallo de arranque provocado (por ejemplo, apagar a la fuerza durante el arranque 3 veces):
+   no debe aparecer "Reparación automática". Comprueba que el USB de zardOS sirve como recuperación.
+5. Opcional: build con `-DisableVBS` y medición de la diferencia.
+6. Opcional: `-DeleteExplorer` solo si existe un shell alternativo probado.
+
+---
+
+## 6. Criterios de éxito
+
+Objetivos orientativos para una VM de 4 vCPU y 4 GB (ajústalos tras medir el stock):
+
+| Métrica (en reposo, mediana) | Condición para dar el objetivo por cumplido |
+|---|---|
+| RAM usada | ≤ 60% de la de stock |
+| Procesos | ≤ 60% de stock |
+| Servicios en ejecución | ≤ 70% de stock |
+| CPU media en reposo | ≤ stock y < 1% |
+| Interrupciones/s | ≤ stock |
+| Disco usado tras instalar | ≤ 70% de stock |
+| Arranque | ≤ stock |
+| `cargo build` / `7z b` con el plan Max | **≥ 100% del stock** (no peor) |
+| Checklist funcional (fase B) | todo OK |
+| Actualización + purga (fase D) | funciona y el siguiente parche se instala |
+
+Si alguna métrica no cumple: identifica los procesos y servicios culpables
+(`Get-Process | Sort WS -Desc | Select -First 25`, `Get-Service | ? Status -eq Running`), añádelos a
+`config/` (o justifica por qué deben quedarse), reconstruye y vuelve a medir.
+
+---
+
+## 7. Entregables
+
+- Commits con todas las correcciones en la rama `claude/affectionate-gates-r6kaf3`.
+- `tools-bench/Test-ZardOSImage.ps1`.
+- `results/*.json` + `results/RESULTS.md` con la tabla comparativa, el checklist y los problemas abiertos.
+- README actualizado con las cifras reales (sustituye cualquier "+5-15%" u otra estimación sin medir).
+
+## 8. Mapa del repo
+
+| Ruta | Qué es |
+|---|---|
+| `build/Build-ZardOS.ps1` | Builder (DISM offline → ISO). Flags: `-KeepEdge`, `-DisableVBS`, `-DeleteExplorer -Shell`, `-NoBypassRequirements`, `-Compression` |
+| `config/appx-remove.txt` | Appx que se eliminan |
+| `config/capabilities-remove.txt` | Capabilities (FoD) que se eliminan |
+| `config/system-binaries-remove.txt` | Binarios que se borran (build + tras cada update) |
+| `config/services-disable.txt` | Servicios con Start=4 |
+| `config/tasks-disable.txt` | Tareas programadas que se borran |
+| `config/tweaks.reg`, `performance.reg`, `performance-vbs-off.reg` | Registro offline (hives `zSOFTWARE`, `zSYSTEM`, `zNTUSER`, `zDEFAULT`) |
+| `config/rust-apps.json` | Apps Rust, a qué reemplazan, redirecciones y asociaciones |
+| `autounattend/autounattend.xml` | OOBE sin cuenta MS ni BitLocker |
+| `postinstall/SetupComplete.cmd` | Desactiva WinRE y la reparación automática; programa el primer logon |
+| `postinstall/Setup-ZardOS.ps1` | Instala apps Rust, IFEO, asociaciones, plan de energía |
+| `postinstall/Set-PowerPlan.ps1` | Planes "zardOS Eficiente" y `-Max` |
+| `postinstall/ZardOS.Purge.psm1` | Purga compartida (offline y online) |
+| `postinstall/ZardOS-Update.ps1` | Actualizador filtrado + purga |
+| `tools-bench/Measure-ZardOS.ps1` | Mediciones en reposo → JSON |
