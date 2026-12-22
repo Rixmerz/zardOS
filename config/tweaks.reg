@@ -132,3 +132,8 @@ Windows Registry Editor Version 5.00
 "MaintenanceDisabled"=dword:00000001
 [HKEY_LOCAL_MACHINE\zSOFTWARE\Policies\Microsoft\Windows\ScheduledDiagnostics]
 "EnabledExecution"=dword:00000000
+
+; Do not reopen apps that were open at shutdown: each one restarted at sign-in costs RAM
+; (Argus came back as "argus.exe /7" through the taskmgr redirect).
+[HKEY_LOCAL_MACHINE\zNTUSER\Software\Microsoft\Windows NT\CurrentVersion\Winlogon]
+"RestartApps"=dword:00000000
