@@ -99,7 +99,7 @@ Windows Registry Editor Version 5.00
 "SystemUsesLightTheme"=dword:00000000
 "EnableTransparency"=dword:00000000
 
-; Wallpaper zardOS para usuarios nuevos (el build también reemplaza img0.jpg, que el tema reaplica)
+; zardOS wallpaper for new users (the default theme may reapply img0.jpg; Setup-ZardOS sets it again at first logon)
 [HKEY_LOCAL_MACHINE\zNTUSER\Control Panel\Desktop]
 "Wallpaper"="C:\\Windows\\Web\\Wallpaper\\zardOS\\zardos.jpg"
 "WallpaperStyle"="10"

@@ -144,5 +144,15 @@ Get-ScheduledTask -TaskPath '\Microsoft\Windows\*' -ErrorAction SilentlyContinue
     Where-Object { $_.TaskName -match 'Consolidator|UsbCeip|Compatibility Appraiser|ProgramDataUpdater|QueueReporting|Proxy|MapsUpdateTask' } |
     Disable-ScheduledTask -ErrorAction SilentlyContinue | Out-Null
 
+# 10. Wallpaper for this user: the default theme can reapply img0.jpg after the registry default.
+$wp = "$env:WINDIR\Web\Wallpaper\zardOS\zardos.jpg"
+if (Test-Path $wp) {
+    Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name Wallpaper -Value $wp
+    Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name WallpaperStyle -Value '10'
+    Add-Type -Namespace ZardOS -Name Native -MemberDefinition '[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool SystemParametersInfo(int a, int b, string c, int d);'
+    # SPI_SETDESKWALLPAPER = 0x14; SPIF_UPDATEINIFILE | SPIF_SENDCHANGE = 3
+    [ZardOS.Native]::SystemParametersInfo(0x14, 0, $wp, 3) | Out-Null
+}
+
 Unregister-ScheduledTask -TaskPath '\zardOS\' -TaskName 'FirstLogon' -Confirm:$false -ErrorAction SilentlyContinue
 Stop-Transcript | Out-Null
