@@ -144,5 +144,5 @@ Get-ScheduledTask -TaskPath '\Microsoft\Windows\*' -ErrorAction SilentlyContinue
     Where-Object { $_.TaskName -match 'Consolidator|UsbCeip|Compatibility Appraiser|ProgramDataUpdater|QueueReporting|Proxy|MapsUpdateTask' } |
     Disable-ScheduledTask -ErrorAction SilentlyContinue | Out-Null
 
-schtasks /Delete /TN "zardOS\FirstLogon" /F | Out-Null
+Unregister-ScheduledTask -TaskPath '\zardOS\' -TaskName 'FirstLogon' -Confirm:$false -ErrorAction SilentlyContinue
 Stop-Transcript | Out-Null
