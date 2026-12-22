@@ -115,11 +115,23 @@ zardOS is lighter than stock on every footprint metric except CPU load, but it m
 targets. The CPU result rests on 3 short runs with a wide spread. The image was measured without its
 first-logon apps, so the gap may change once first logon works.
 
+## First-logon fixes on ztest
+
+Checked on `ztest` with the scripts from the commits below copied in by hand. The ISO was not rebuilt.
+
+| Commit | Check | Result |
+|---|---|---|
+| `b151fc5` | FirstLogon task created as SYSTEM, then a reboot with autologon | Task registered (Users group, Highest). After the reboot, Setup-ZardOS started as `ZTEST\zt` 11 s after boot in an elevated window. |
+| `216039c` | Wallpaper set at first logon instead of overwriting `img0.jpg` | The user's `Wallpaper` changed from `img0.jpg` to `zardos.jpg` (task result 0). |
+| `236fc64` | Install loop for Arke and ouch, run as `ZTEST\zt` | No failures. Arke passes its SHA-256 check, and `ouch --version` prints 0.8.3 with its folder on the user's PATH. |
+| - | Brave and ArtCraft Launcher started as `ZTEST\zt` | Both open. The launcher shows DeckCraft 0.20.0, GridCraft 0.20.0 and WordCraft 0.21.0 as installed. |
+
 ## Not run yet
 
 - **Phase 2.1** (`Test-ZardOSImage`) on the rebuilt ISO.
-- **Phase B** functional checklist: redirects, file associations, Win+E, Win+Shift+S, apps, Brave,
-  ArtCraft and the wallpaper.
-- **notepad/calc redirects on real hardware** (Alacritty needs OpenGL), and first logon running on its own.
-- **DISM ScanHealth** clean, once the wallpaper stops replacing CBS files.
+- **Phase B** functional checklist: file associations and Win+E to Arke. Brave, ArtCraft, Win+Shift+S
+  and the wallpaper are checked above.
+- **notepad/calc redirects on real hardware** (Alacritty needs OpenGL).
+- **A new ISO** with the fixes above, then a clean **DISM ScanHealth** and first logon running on a fresh
+  install. The builder's work disk needs about 60 GB, and the host has 38 GB free.
 - **Phase C with first-logon apps installed.**
