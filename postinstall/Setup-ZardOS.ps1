@@ -52,7 +52,12 @@ foreach ($a in $cfg.apps) {
             # hash would then "match" an empty expected hash.
             Invoke-WebRequest $base -OutFile "$dest.download" -UseBasicParsing -ErrorAction Stop
             $want = if ($a.sha256) { $a.sha256 }
-                    else { ((Invoke-WebRequest "$base.sha256" -UseBasicParsing -ErrorAction Stop).Content -split '\s+')[0].Trim() }
+                    else {
+                        # PowerShell 5.1 returns Content as byte[] for application/octet-stream.
+                        $c = (Invoke-WebRequest "$base.sha256" -UseBasicParsing -ErrorAction Stop).Content
+                        if ($c -is [byte[]]) { $c = [Text.Encoding]::ASCII.GetString($c) }
+                        ($c -split '\s+')[0].Trim()
+                    }
             $got  = (Get-FileHash "$dest.download" -Algorithm SHA256 -ErrorAction Stop).Hash
             if (-not $want -or $got -ne $want) { throw "SHA-256 mismatch: got $got, release says $want" }
             if ($a.installer) {
@@ -64,6 +69,18 @@ foreach ($a in $cfg.apps) {
                 } else { Start-Process $setup -ArgumentList $a.installer -Wait -PassThru }
                 if ($p.ExitCode -ne 0) { $failed += "$($a.name) (installer $($p.ExitCode))" }
                 Remove-Item $setup -ErrorAction SilentlyContinue
+            } elseif ($a.asset -like '*.zip') {
+                # Verified archive: keep only the exe, and put its folder on the user's PATH (CLI tools).
+                $tmp = Join-Path $env:TEMP "zardos-$($a.name)"
+                # Expand-Archive in PowerShell 5.1 refuses any extension but .zip.
+                Move-Item "$dest.download" "$dest.zip" -Force
+                Expand-Archive "$dest.zip" $tmp -Force -ErrorAction Stop
+                Copy-Item (Get-ChildItem $tmp -Recurse -Filter $a.exe | Select-Object -First 1).FullName $dest -Force -ErrorAction Stop
+                Remove-Item $tmp, "$dest.zip" -Recurse -Force
+                $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+                if (($userPath -split ';') -notcontains $dir) {
+                    [Environment]::SetEnvironmentVariable('Path', ($userPath.TrimEnd(';') + ";$dir").TrimStart(';'), 'User')
+                }
             } else {
                 Move-Item "$dest.download" $dest -Force
             }
