@@ -1,0 +1,75 @@
+{
+    "date":  "2026-12-22T14:00:53",
+    "original":  {
+                     "edition":  "Windows 11 Pro",
+                     "iso_gb":  8.43,
+                     "installed_gb":  24.93,
+                     "appx_count":  47,
+                     "capabilities":  47,
+                     "winre_present":  true,
+                     "binaries_present":  [
+                                              "Windows\\System32\\OneDriveSetup.exe",
+                                              "Windows\\System32\\GameBarPresenceWriter.exe",
+                                              "Windows\\System32\\CompatTelRunner.exe",
+                                              "Windows\\System32\\DeviceCensus.exe",
+                                              "Windows\\System32\\wsqmcons.exe",
+                                              "Windows\\System32\\smartscreen.exe",
+                                              "Program Files (x86)\\Microsoft\\Edge",
+                                              "Program Files (x86)\\Microsoft\\EdgeUpdate",
+                                              "Program Files (x86)\\Microsoft\\EdgeCore"
+                                          ],
+                     "appx_leftover":  [
+                                           "Clipchamp.Clipchamp",
+                                           "Microsoft.BingNews",
+                                           "Microsoft.BingSearch",
+                                           "Microsoft.BingWeather",
+                                           "Microsoft.GamingApp",
+                                           "Microsoft.GetHelp",
+                                           "Microsoft.MicrosoftOfficeHub",
+                                           "Microsoft.MicrosoftSolitaireCollection",
+                                           "Microsoft.MicrosoftStickyNotes",
+                                           "Microsoft.OutlookForWindows",
+                                           "Microsoft.Paint",
+                                           "Microsoft.PowerAutomateDesktop",
+                                           "Microsoft.Todos",
+                                           "Microsoft.Windows.DevHome",
+                                           "Microsoft.Windows.Photos",
+                                           "Microsoft.WindowsAlarms",
+                                           "Microsoft.WindowsCalculator",
+                                           "Microsoft.WindowsCamera",
+                                           "Microsoft.WindowsFeedbackHub",
+                                           "Microsoft.WindowsNotepad",
+                                           "Microsoft.WindowsSoundRecorder",
+                                           "Microsoft.WindowsTerminal",
+                                           "Microsoft.Xbox.TCUI",
+                                           "Microsoft.XboxGamingOverlay",
+                                           "Microsoft.XboxIdentityProvider",
+                                           "Microsoft.XboxSpeechToTextOverlay",
+                                           "Microsoft.YourPhone",
+                                           "Microsoft.ZuneMusic",
+                                           "MicrosoftCorporationII.QuickAssist",
+                                           "MicrosoftWindows.Client.WebExperience",
+                                           "MSTeams"
+                                       ]
+                 },
+    "zardos":  {
+                   "edition":  "Windows 11 Pro",
+                   "iso_gb":  7.27,
+                   "installed_gb":  21.04,
+                   "appx_count":  16,
+                   "capabilities":  36,
+                   "winre_present":  true,
+                   "binaries_present":  [
+
+                                        ],
+                   "appx_leftover":  [
+
+                                     ],
+                   "services_not_disabled":  [
+
+                                             ],
+                   "prevent_device_encryption":  1,
+                   "payload_present":  true,
+                   "autounattend_present":  true
+               }
+}

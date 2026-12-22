@@ -21,7 +21,9 @@ $Cfg  = Join-Path $Root 'config'
 Import-Module "$Root\postinstall\ZardOS.Purge.psm1" -Force
 # Resolve and create the report folder before the long WIM inspection, so a bad path fails in seconds.
 $Report = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Report)
-New-Item -ItemType Directory -Force (Split-Path -Parent $Report) | Out-Null
+# A drive root (D:\report.json -> D:\) already exists and New-Item rejects it.
+$reportDir = Split-Path -Parent $Report
+if (-not (Test-Path -LiteralPath $reportDir)) { New-Item -ItemType Directory -Force $reportDir | Out-Null }
 
 function Inspect([string]$isoPath, [string]$tag, [switch]$Deep) {
     $isoPath = (Resolve-Path $isoPath).Path
