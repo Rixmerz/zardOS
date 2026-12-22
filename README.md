@@ -82,6 +82,23 @@ Menú de arranque clásico con F8. Recuperación: arrancar desde el USB de zardO
 - **Opcional `-DisableVBS`:** apaga VBS/Memory Integrity (+5-15% CPU/juegos, menos protección).
 - **Apps Rust:** nativas, sin Electron ni WebView (Arke usa GPUI, el motor de Zed), arrancan en milisegundos y usan poca RAM.
 
+## Measured results
+
+Medians of 3 idle runs on the same VM layout (8 GB, 4 vCPU), stock Windows 11 26300 against the zardOS
+base image without its first-logon apps. Details and the per-criterion check are in
+[`results/RESULTS.md`](results/RESULTS.md).
+
+| Metric | stock | zardOS |
+|---|---|---|
+| RAM used, idle | 2181 MB | 1816 MB (-17%) |
+| Boot to first logon | 12.5 s | 9.6 s (-23%) |
+| Disk used on C: | 21.8 GB | 16.8 GB |
+| Processes | 126 | 105 |
+| Running services | 84 | 75 |
+
+Of the PLAN.md targets, boot and interrupts pass. RAM, processes, services, disk and idle CPU do not
+yet.
+
 ## Plan de pruebas
 
 Ver [`PLAN.md`](PLAN.md): build, instalación, medición y criterios de éxito, para ejecutar con una VM Windows.

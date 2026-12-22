@@ -94,6 +94,27 @@ fixed scripts from `7c6668d` were copied into `C:\Windows\Setup\Scripts`.
 | IFEO redirects (taskmgr, notepad, calc) | First run on the updated system: no `Debugger` values, because `Setup-ZardOS.ps1` never ran at first logon. After running it by hand as `zt` (elevated, like the FirstLogon task), all three entries point through `C:\Windows\zardos-shim.exe`. **taskmgr.exe opens Argus** (process `argus` started). **notepad.exe and calc.exe open nothing visible:** they go through Alacritty (Edit and Kalker are terminal apps), and Alacritty exits 1 on this VM with "OpenGL error requesting shader version", because the virtual GPU has no OpenGL. Process-creation auditing (event 4688) shows every redirect fires: notepad.exe and calc.exe each start `zardos-shim.exe`, which starts `alacritty.exe`; taskmgr.exe starts `zardos-shim.exe`, which starts `argus.exe`. Edit and Kalker never start only because Alacritty dies before running them. A PC without OpenGL 3.3 (basic display driver, some VMs) would hit the same failure. `ouch` (cargo) failed to compile during setup. |
 | Win+Shift+S | Works: the Snipping Tool capture bar opened (Microsoft.ScreenSketch 11.2307.64.0). The zardOS wallpaper and the zardOS-Update desktop shortcut are visible, so `SetupComplete.cmd` ran at least in part. |
 
+## PLAN.md success criteria
+
+Checked against the phase C medians above and the phase D run. PLAN.md section 6 sets the targets.
+
+| Criterion | Target | Measured | Result |
+|---|---|---|---|
+| RAM used | <= 60% of stock | 1816 / 2181 MB = 83% | Fail |
+| Processes | <= 60% of stock | 105 / 126 = 83% | Fail |
+| Running services | <= 70% of stock | 75 / 84 = 89% | Fail |
+| CPU load at idle | <= stock and < 1% | 5.80% vs 3.08% | Fail |
+| Interrupts/s | <= stock | 1013 vs 1023 | Pass |
+| Disk used after install | <= 70% of stock | 16.8 / 21.8 GB = 77% | Fail |
+| Boot | <= stock | 9.6 s vs 12.5 s | Pass |
+| `cargo build` / `7z b` on the Max plan | >= 100% of stock | not run | Not checked |
+| Phase B checklist | all OK | partial: Win+Shift+S works, taskmgr reaches Argus, notepad/calc reach the shim but Alacritty has no OpenGL on the VM, first logon did not run Setup-ZardOS | Fail |
+| Update + purge (phase D) | works and the next patch installs | one cumulative update installed and the purge reapplied; a second patch was not tried | Partial |
+
+zardOS is lighter than stock on every footprint metric except CPU load, but it misses the PLAN.md
+targets. The CPU result rests on 3 short runs with a wide spread. The image was measured without its
+first-logon apps, so the gap may change once first logon works.
+
 ## Not run yet
 
 - **Phase 2.1** (`Test-ZardOSImage`) on the rebuilt ISO.
