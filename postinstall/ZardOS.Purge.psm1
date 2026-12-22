@@ -33,8 +33,9 @@ function Invoke-ZardPurge {
                 Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null
         }
         foreach ($s in Read-ZList (Join-Path $ConfigDir 'services-disable.txt')) {
-            $k = "HKLM:\SYSTEM\CurrentControlSet\Services\$s"
-            if (Test-Path $k) { Set-ItemProperty $k Start 4 -Type DWord }
+            # Through the service manager: an elevated administrator (Install-ZardOS) may not write
+            # some service keys (DPS, TrkWks), which SYSTEM can.
+            if (Test-Path "HKLM:\SYSTEM\CurrentControlSet\Services\$s") { sc.exe config $s start= disabled | Out-Null }
         }
     } else {
         Get-AppxProvisionedPackage -Path $Root | ForEach-Object {

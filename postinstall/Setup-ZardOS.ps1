@@ -32,6 +32,11 @@ foreach ($a in $cfg.apps) {
     Write-Host "==> $($a.name) ($($a.role))"
     if ($a.winget) {
         winget install -e --id $a.winget --silent --accept-source-agreements --accept-package-agreements
+        # 0x8A15007D: an elevated winget refuses user-scope portable packages (the CLI tools);
+        # machine scope works and puts them on the machine PATH.
+        if ($LASTEXITCODE -eq -1978335107) {
+            winget install -e --id $a.winget --silent --scope machine --accept-source-agreements --accept-package-agreements
+        }
         # winget checks the manifest's SHA-256 itself. 0x8A15002B = already installed.
         if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335189) { $failed += "$($a.name) (winget $LASTEXITCODE)" }
     } elseif ($a.cargo) {

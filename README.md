@@ -82,6 +82,21 @@ Menú de arranque clásico con F8. Recuperación: arrancar desde el USB de zardO
 - **Opcional `-DisableVBS`:** apaga VBS/Memory Integrity (+5-15% CPU/juegos, menos protección).
 - **Apps Rust:** nativas, sin Electron ni WebView (Arke usa GPUI, el motor de Zed), arrancan en milisegundos y usan poca RAM.
 
+## Install on an existing Windows 11 (wizard)
+
+The recommended way: no ISO to build or download. On a clean, installed Windows 11, download this
+repository (or the release zip), open PowerShell **as administrator** in its folder and run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\Install-ZardOS.ps1
+```
+
+It asks three questions (Rust apps, VBS, WinRE), creates a restore point, applies the same changes
+as the ISO build to the running system, and installs the apps. Restart when it finishes.
+`-Unattended` takes the defaults without asking. Windows 10 is refused: it no longer gets security
+updates from Microsoft.
+
 ## Measured results
 
 Medians of 3 idle runs on the same VM layout (8 GB, 4 vCPU), stock Windows 11 26300 against the zardOS
