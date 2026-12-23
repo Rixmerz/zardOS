@@ -136,3 +136,10 @@ Opciones: `-DisableVBS`, `-KeepEdge`, `-NoBypassRequirements`, `-Compression rec
 - Defender sigue activo. SFC (`sfc /scannow`) restauraría lo borrado: no lo ejecutes; usa zardOS-Update.
 - Prueba siempre primero en una VM (Hyper-V / VirtualBox / QEMU).
 - No se redistribuyen binarios de Microsoft: el script trabaja sobre tu propia ISO.
+
+## License and disclaimer
+
+The zardOS scripts are released under the [MIT license](LICENSE). zardOS does not distribute Windows:
+the wizard changes a Windows 11 you installed and licensed yourself, and `Build-ZardOS.ps1` works
+from your own official ISO. zardOS is not affiliated with or endorsed by Microsoft; Windows is a
+trademark of Microsoft Corporation. Use it at your own risk: the wizard creates a restore point first.
